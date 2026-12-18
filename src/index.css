@@ -920,3 +920,12 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .ai-input-card textarea{display:block;width:100%;min-height:230px;padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;line-height:1.6;resize:vertical}.ai-input-card textarea:focus{outline:2px solid var(--accent);outline-offset:2px}.ai-form-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem}.ai-form-footer>span,.ai-privacy-note{color:var(--muted);font-size:.78rem}.ai-status-message{margin:.9rem 0 0;padding:.8rem 1rem;border-radius:8px;background:var(--accent-light);color:var(--accent-strong);font-size:.85rem;line-height:1.5}
 .ai-output-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.ai-output-card{min-height:165px}.output-icon{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:.8rem;border-radius:10px;background:var(--accent-light);color:var(--accent-strong)}.ai-output-card p{color:var(--muted);font-size:.85rem;line-height:1.6}.ai-privacy-note{margin-top:1rem}
 @media(max-width:700px){.dashboard-ai-prompt{align-items:flex-start;flex-wrap:wrap}.dashboard-ai-prompt .primary-button{margin-left:3.5rem}.ai-workspace-page{padding:1.5rem 1rem}.ai-output-grid{grid-template-columns:1fr}.ai-form-footer{align-items:stretch;flex-direction:column}.ai-form-footer .primary-button{width:100%}}
+
+.ai-form-footer .primary-button:disabled{cursor:wait;opacity:.7}
+.ai-result-text{white-space:pre-wrap}
+.ai-count{display:inline-grid;place-items:center;min-width:1.5rem;height:1.5rem;margin-left:.35rem;padding:0 .35rem;border-radius:99px;background:var(--accent-light);color:var(--accent-strong);font:600 .72rem sans-serif;vertical-align:middle}
+.ai-action-list{display:grid;gap:.8rem;margin:1rem 0 0;padding:0;list-style:none}
+.ai-action-list li{display:grid;gap:.35rem;padding:.85rem;border:1px solid var(--border);border-radius:9px;background:var(--bg)}
+.ai-action-list li strong{color:var(--text);font-size:.88rem;line-height:1.45}
+.ai-action-list li span,.ai-action-list li small{color:var(--muted);font-size:.75rem}
+.ai-action-list li small{text-transform:capitalize}
