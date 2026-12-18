@@ -5,8 +5,43 @@ import { GoogleGenAI } from "@google/genai";
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_NOTES_LENGTH = 20000;
+const MAX_RETRIES = 2;
+const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
 
 app.use(express.json({ limit: "32kb" }));
+
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+function getProviderStatus(error) {
+  const status = Number(error?.status ?? error?.code ?? error?.response?.status);
+  return Number.isFinite(status) ? status : null;
+}
+
+function isRetryable(error) {
+  return RETRYABLE_STATUS_CODES.has(getProviderStatus(error));
+}
+
+async function generateWithRetry(ai, model, prompt) {
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    try {
+      return await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+          temperature: 0.2,
+        },
+      });
+    } catch (error) {
+      if (!isRetryable(error) || attempt === MAX_RETRIES) throw error;
+
+      // Exponential backoff: 1s, then 2s, with small jitter to avoid synchronized retries.
+      const delay = 1000 * (2 ** attempt) + Math.floor(Math.random() * 250);
+      console.warn(`Gemini model ${model} returned ${getProviderStatus(error)}; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES}).`);
+      await wait(delay);
+    }
+  }
+}
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok", aiConfigured: Boolean(process.env.GEMINI_API_KEY) });
@@ -29,9 +64,10 @@ app.post("/api/ai/organize", async (request, response) => {
     });
   }
 
-  try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const prompt = `You are FocusFlow, a careful notes and productivity assistant.
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+
+  const prompt = `You are FocusFlow, a careful notes and productivity assistant.
 
 Read the user's notes and return one valid JSON object with exactly these keys:
 {
@@ -59,14 +95,23 @@ USER NOTES:
 ${notes}
 </notes>`;
 
-    const aiResponse = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.2,
-      },
-    });
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    let aiResponse;
+    let usedModel = primaryModel;
+
+    try {
+      aiResponse = await generateWithRetry(ai, primaryModel, prompt);
+    } catch (primaryError) {
+      // Only switch models for temporary provider-capacity/server failures.
+      if (!isRetryable(primaryError) || fallbackModel === primaryModel) {
+        throw primaryError;
+      }
+
+      console.warn(`Primary Gemini model ${primaryModel} remained unavailable (${getProviderStatus(primaryError)}). Trying fallback model ${fallbackModel}.`);
+      usedModel = fallbackModel;
+      aiResponse = await generateWithRetry(ai, fallbackModel, prompt);
+    }
 
     const generatedText = aiResponse.text;
     if (!generatedText) {
@@ -90,11 +135,22 @@ ${notes}
     return response.json({
       summary: parsed.summary.trim(),
       actionItems,
+      model: usedModel,
     });
   } catch (error) {
-    console.error("AI organization request failed:", error.message);
+    const status = getProviderStatus(error);
+    console.error("AI organization request failed:", status || error.name || "Unknown error", error.message);
+
+    if (isRetryable(error)) {
+      return response.status(503).json({
+        error: "The AI service is busy right now. We tried again and attempted the backup model, but it is still unavailable. Your notes are still here — please try again shortly.",
+        retryable: true,
+      });
+    }
+
     return response.status(502).json({
-      error: "We couldn't organize those notes right now. Please try again in a moment.",
+      error: "We couldn't organize those notes. Please check the server log for the provider error and try again.",
+      retryable: false,
     });
   }
 });
