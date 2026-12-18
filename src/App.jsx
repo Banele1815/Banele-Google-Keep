@@ -5,6 +5,7 @@ import NoteComposer from "./components/NoteComposer";
 import NoteModal from "./components/NoteModal";
 import NotesGrid from "./components/NotesGrid";
 import Dashboard from "./components/Dashboard";
+import AIWorkspace from "./components/AIWorkspace";
 
 const STORAGE_KEY = "keep-clone-notes-v1";
 const THEME_KEY = "keep-clone-theme";
@@ -267,7 +268,7 @@ function App() {
           }
         />
 
-        {currentView === "dashboard" ? <Dashboard notes={notes} onOpenNotes={() => handleViewChange("notes")} onCreateNote={() => { setEditingNote(null); setIsModalOpen(true); }} /> : <>
+        {currentView === "dashboard" ? <Dashboard notes={notes} onOpenNotes={() => handleViewChange("notes")} onOpenAI={() => handleViewChange("ai")} onCreateNote={() => { setEditingNote(null); setIsModalOpen(true); }} /> : currentView === "ai" ? <AIWorkspace /> : <>
         {currentView === "notes" && (
           <NoteComposer
             onOpen={() => {
