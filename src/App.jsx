@@ -4,6 +4,7 @@ import Sidebar from "./components/Sidebar";
 import NoteComposer from "./components/NoteComposer";
 import NoteModal from "./components/NoteModal";
 import NotesGrid from "./components/NotesGrid";
+import Dashboard from "./components/Dashboard";
 
 const STORAGE_KEY = "keep-clone-notes-v1";
 const THEME_KEY = "keep-clone-theme";
@@ -54,7 +55,7 @@ function loadTheme() {
 
 function App() {
   const [notes, setNotes] = useState(loadNotes);
-  const [currentView, setCurrentView] = useState("notes");
+  const [currentView, setCurrentView] = useState("dashboard");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTag, setSelectedTag] = useState("");
   const [editingNote, setEditingNote] = useState(null);
@@ -266,6 +267,7 @@ function App() {
           }
         />
 
+        {currentView === "dashboard" ? <Dashboard notes={notes} onOpenNotes={() => handleViewChange("notes")} onCreateNote={() => { setEditingNote(null); setIsModalOpen(true); }} /> : <>
         {currentView === "notes" && (
           <NoteComposer
             onOpen={() => {
@@ -311,6 +313,7 @@ function App() {
             onTagSelect={setSelectedTag}
           />
         </section>
+        </>}
       </main>
 
       <NoteModal
