@@ -1,4 +1,5 @@
 const navigationItems = [
+  { view: "dashboard", label: "Overview", icon: "notes-icon.png" },
   { view: "notes", label: "Notes", icon: "notes-icon.png" },
   { view: "reminders", label: "Reminders", icon: "reminders-icon.png" },
   { view: "labels", label: "Labels", icon: "edit-labels-icon.png" },
