@@ -1,4 +1,5 @@
 const viewTitles = {
+  dashboard: "Overview",
   notes: "Keep",
   reminders: "Reminders",
   labels: "Labels",
@@ -24,7 +25,7 @@ function Header({
           alt="Google Keep"
           className="keep-logo"
         />
-        <h1>{viewTitles[currentView] ?? "Keep"}</h1>
+        <h1>{viewTitles[currentView] ?? "FocusFlow"}</h1>
       </div>
 
       <label className="search-wrapper">
