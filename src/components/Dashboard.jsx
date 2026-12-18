@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-function Dashboard({ notes, onOpenNotes, onCreateNote }) {
+function Dashboard({ notes, onOpenNotes, onOpenAI, onCreateNote }) {
   const active = useMemo(() => notes.filter(n => !n.deleted && !n.archived), [notes]);
   const pinned = active.filter(n => n.pinned);
   const reminders = active.filter(n => n.reminderAt);
@@ -10,6 +10,7 @@ function Dashboard({ notes, onOpenNotes, onCreateNote }) {
       <p className="welcome-copy">Your ideas, notes and next steps — all in one calm place.</p>
       <button className="primary-button" onClick={onCreateNote}>＋ Create a note</button>
     </div><div className="welcome-mark" aria-hidden="true"><span>✳</span><small>MAKE ROOM<br/>FOR GOOD IDEAS</small></div></section>
+    <section className="dashboard-ai-prompt"><div className="ai-prompt-mark">✦</div><div className="ai-prompt-copy"><p className="eyebrow">A CLEARER WAY FORWARD</p><h3>Have a pile of notes? Let’s find the next steps.</h3><p>Summarise conversations and turn ideas into actionable tasks with your AI assistant.</p></div><button className="primary-button" onClick={onOpenAI}>Open AI assistant →</button></section>
     <section className="dashboard-stats">
       <article className="stat-card"><span className="stat-icon sage">▤</span><div><p>Active notes</p><strong>{active.length}</strong></div><span className="stat-foot">Ready when you are</span></article>
       <article className="stat-card"><span className="stat-icon sand">⌖</span><div><p>Pinned notes</p><strong>{pinned.length}</strong></div><span className="stat-foot">Your important ideas</span></article>
