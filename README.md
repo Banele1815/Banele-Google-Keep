@@ -9,6 +9,8 @@ A productivity workspace evolved from a Google Keep-inspired React application. 
 - Dashboard overview for notes and productivity
 - AI Notes Assistant powered by Google Gemini
 - Extract summaries and action items, including owners and due dates when explicitly present
+- Automatic retry with exponential backoff for temporary Gemini server/capacity errors
+- Configurable fallback Gemini model if the primary model remains unavailable
 - Keep the Gemini API key on the Express server, never in the browser
 
 ## Stack
@@ -41,10 +43,11 @@ Copy `server/.env.example` to `server/.env`, then add your Google AI Studio API 
 ```env
 GEMINI_API_KEY=your_actual_api_key
 GEMINI_MODEL=gemini-3.8-flash
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 PORT=3001
 ```
 
-Keep `server/.env` private. It is ignored by Git.
+Keep `server/.env` private. It is ignored by Git. You can change the primary and fallback model IDs in this file if model availability changes.
 
 ### 3. Start the backend
 
@@ -65,6 +68,12 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Vite forwards `/api` requests to the backend during development.
+
+## AI reliability strategy
+
+For temporary provider/server errors (HTTP 500, 502, 503, and 504), FocusFlow retries the selected primary model twice using exponential backoff with a small random jitter. If it remains unavailable, the server tries the configured fallback model with the same retry policy.
+
+The app does not automatically retry authentication, invalid-request, or quota/rate-limit errors (such as HTTP 400, 401, 403, or 429), because waiting and repeating those requests may not resolve the underlying issue. The UI keeps the user's pasted notes in place when a request fails so they can retry manually.
 
 ## AI endpoint
 
@@ -88,7 +97,8 @@ Response:
       "dueDate": "tomorrow",
       "priority": ""
     }
-  ]
+  ],
+  "model": "gemini-3.8-flash"
 }
 ```
 
