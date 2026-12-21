@@ -1016,3 +1016,65 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .task-reminder-status { flex:0 0 auto; color:var(--accent-strong); font-size:.7rem; font-weight:600; }
 .task-reminder-status.overdue { color:var(--danger); }
 @media(max-width:640px) { .task-reminder-panel { padding:1rem; } .task-reminder-heading { align-items:flex-start; flex-direction:column; gap:.35rem; } .task-reminder-item { flex-wrap:wrap; } .task-reminder-item strong { flex-basis:calc(100% - 24px); } .task-reminder-status { margin-left:1.1rem; } }
+
+
+/* FocusFlow usability polish */
+/* Keep keyboard navigation visible and controls comfortable on touch screens. */
+:where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+.task-reminder-item {
+  transition: border-color .18s ease, transform .18s ease;
+  border: 1px solid transparent;
+}
+.task-reminder-item:hover {
+  border-color: var(--border);
+}
+.task-row {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.task-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+.task-actions button,
+.task-filter-tabs button,
+.task-source-link,
+.task-text-button {
+  min-height: 36px;
+}
+.task-create-form input:focus,
+.task-create-form select:focus,
+.task-row select:focus,
+.task-row input[type="date"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 640px) {
+  .task-actions {
+    width: calc(100% - 1.8rem);
+    gap: .5rem;
+  }
+  .task-actions button {
+    flex: 1;
+    min-height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .task-filter-tabs {
+    flex-wrap: wrap;
+  }
+  .task-filter-tabs button {
+    min-height: 40px;
+    padding-inline: .9rem;
+  }
+}
