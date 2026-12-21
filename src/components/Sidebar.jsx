@@ -4,6 +4,7 @@ const navigationItems = [
   { view: "tasks", label: "Task Manager", icon: "☑" },
   { view: "calendar", label: "Calendar", icon: "▦" },
   { view: "analytics", label: "Productivity", icon: "▥" },
+  { view: "planner", label: "Daily Planner", icon: "◷" },
   { view: "notifications", label: "Notifications", icon: "♧" },
   { view: "notes", label: "Notes", icon: "notes-icon.png" },
   { view: "reminders", label: "Reminders", icon: "reminders-icon.png" },
@@ -26,7 +27,7 @@ function Sidebar({ currentView, onViewChange }) {
             className={`nav-item ${currentView === item.view ? "active" : ""}`}
             onClick={() => onViewChange(item.view)}
           >
-            {["ai", "tasks", "calendar", "analytics", "notifications"].includes(item.view)
+            {["ai", "tasks", "calendar", "analytics", "planner", "notifications"].includes(item.view)
               ? <span className="nav-ai-icon" aria-hidden="true">{item.icon}</span>
               : <img src={`/assets/${item.icon}`} alt="" />}
             <span>{item.label}</span>
