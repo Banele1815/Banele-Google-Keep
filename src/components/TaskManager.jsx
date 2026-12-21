@@ -29,6 +29,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       owner: "",
       dueDate: newDueDate,
       priority: newPriority,
+      category: newCategory,
       completed: false,
       source: "Added manually",
       createdAt: new Date().toISOString(),
