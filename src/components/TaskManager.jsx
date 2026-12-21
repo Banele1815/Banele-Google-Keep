@@ -6,6 +6,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [newPriority, setNewPriority] = useState("medium");
   const [newDueDate, setNewDueDate] = useState("");
   const [newCategory, setNewCategory] = useState("Personal");
+  const [newRecurrence, setNewRecurrence] = useState("none");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -103,10 +104,41 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
     setNewPriority("medium");
     setNewDueDate("");
     setNewCategory("Personal");
+    setNewRecurrence("none");
+  }
+
+  function nextOccurrenceDate(dateValue, frequency) {
+    if (!dateValue || frequency === "none") return "";
+    const next = new Date(`${dateValue}T00:00:00`);
+    if (Number.isNaN(next.getTime())) return "";
+    if (frequency === "daily") next.setDate(next.getDate() + 1);
+    if (frequency === "weekly") next.setDate(next.getDate() + 7);
+    if (frequency === "monthly") next.setMonth(next.getMonth() + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+  }
+
+  function completeWithRecurrence(task) {
+    const nextDate = nextOccurrenceDate(task.dueDate, task.recurrence);
+    const nextTask = nextDate ? {
+      ...task,
+      id: typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `task-${Date.now()}`,
+      dueDate: nextDate,
+      completed: false,
+      createdAt: new Date().toISOString(),
+      source: task.source || "Recurring task",
+    } : null;
+    onTasksChange((current) => current.map((item) => item.id === task.id ? { ...item, completed: true } : item)
+      .concat(nextTask ? [nextTask] : []));
   }
 
   function toggleTask(taskId) {
-    onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, completed: !task.completed } : task));
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+    if (!task.completed) {
+      completeWithRecurrence(task);
+      return;
+    }
+    onTasksChange((current) => current.map((item) => item.id === taskId ? { ...item, completed: false } : item));
   }
 
   function updateTaskField(taskId, field, value) {
@@ -187,6 +219,13 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
           <option value="Personal">Personal</option>
           <option value="Projects">Projects</option>
           <option value="Other">Other</option>
+        </select>
+        <label className="sr-only" htmlFor="new-task-recurrence">Repeat task</label>
+        <select id="new-task-recurrence" value={newRecurrence} onChange={(event) => setNewRecurrence(event.target.value)} style={fieldStyle}>
+          <option value="none">Does not repeat</option>
+          <option value="daily">Repeat daily</option>
+          <option value="weekly">Repeat weekly</option>
+          <option value="monthly">Repeat monthly</option>
         </select>
         <button className="primary-button" type="submit" disabled={!newTask.trim()}>Add task</button>
       </form>
@@ -297,6 +336,15 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                     <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
                       Due date
                       <input type="date" aria-label={`Due date for ${task.task}`} value={task.dueDate || ""} onChange={(event) => updateTaskField(task.id, "dueDate", event.target.value)} style={fieldStyle} />
+                    </label>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
+                      Repeat
+                      <select aria-label={`Repeat schedule for ${task.task}`} value={["daily", "weekly", "monthly"].includes(task.recurrence) ? task.recurrence : "none"} onChange={(event) => updateTaskField(task.id, "recurrence", event.target.value)} style={fieldStyle}>
+                        <option value="none">Never</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                      </select>
                     </label>
                     {task.dueDate && <span style={{ color: "var(--muted)", fontSize: "0.72rem" }}>{new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}</span>}
                   </div>
