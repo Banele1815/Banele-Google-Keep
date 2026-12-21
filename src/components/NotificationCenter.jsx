@@ -41,7 +41,9 @@ function NotificationCenter({ tasks = [] }) {
       let changed = false;
 
       tasks.forEach((task) => {
-        if (!task || task.completed || !task.reminderAt || sent.has(task.id)) return;
+        if (!task || task.completed || !task.reminderAt) return;
+        const reminderKey = `${task.id}:${task.reminderAt}`;
+        if (sent.has(reminderKey)) return;
         const reminderTime = new Date(task.reminderAt).getTime();
         if (!Number.isFinite(reminderTime) || reminderTime > now || reminderTime < now - 60000) return;
 
@@ -54,7 +56,7 @@ function NotificationCenter({ tasks = [] }) {
           window.focus();
           notification.close();
         };
-        sent.add(task.id);
+        sent.add(reminderKey);
         changed = true;
       });
 
