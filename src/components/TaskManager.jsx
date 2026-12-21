@@ -14,6 +14,8 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [bulkPriority, setBulkPriority] = useState("medium");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
+  const [detailsTaskId, setDetailsTaskId] = useState("");
+  const [detailsDraft, setDetailsDraft] = useState(null);
 
   const visibleTasks = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
@@ -160,6 +162,33 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
 
   function updateTaskField(taskId, field, value) {
     onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, [field]: value } : task));
+  }
+
+  function openTaskDetails(task) {
+    setDetailsTaskId(task.id);
+    setDetailsDraft({
+      task: task.task || "",
+      description: task.description || "",
+      dueDate: task.dueDate || "",
+      priority: task.priority || "medium",
+      category: task.category || "Other",
+      recurrence: task.recurrence || "none",
+    });
+  }
+
+  function saveTaskDetails(event) {
+    event.preventDefault();
+    if (!detailsDraft || !detailsDraft.task.trim()) return;
+    onTasksChange((current) => current.map((task) => task.id === detailsTaskId
+      ? { ...task, ...detailsDraft, task: detailsDraft.task.trim(), description: detailsDraft.description.trim() }
+      : task));
+    setDetailsTaskId("");
+    setDetailsDraft(null);
+  }
+
+  function closeTaskDetails() {
+    setDetailsTaskId("");
+    setDetailsDraft(null);
   }
 
   function saveEdit(taskId) {
@@ -370,7 +399,8 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
             </div>
             {editingId !== task.id && (
               <div className="task-actions">
-                <button type="button" onClick={() => { setEditingId(task.id); setEditingText(task.task); }}>Edit</button>
+                <button type="button" onClick={() => openTaskDetails(task)}>Details</button>
+                <button type="button" onClick={() => { setEditingId(task.id); setEditingText(task.task); }}>Quick edit</button>
                 <button type="button" className="delete" onClick={() => deleteTask(task.id)}>Delete</button>
               </div>
             )}
@@ -383,6 +413,77 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
           </div>
         )}
       </div>
+      {detailsTaskId && detailsDraft && (() => {
+        const detailTask = tasks.find((task) => task.id === detailsTaskId);
+        const linkedNote = detailTask?.sourceNoteId
+          ? notes.find((note) => note.id === detailTask.sourceNoteId)
+          : null;
+        return (
+          <div className="task-details-backdrop" onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeTaskDetails();
+          }}>
+            <section className="task-details-panel" role="dialog" aria-modal="true" aria-labelledby="task-details-title">
+              <header className="task-details-header">
+                <div>
+                  <p className="eyebrow">TASK WORKSPACE</p>
+                  <h3 id="task-details-title">Task details</h3>
+                </div>
+                <button type="button" className="task-details-close" onClick={closeTaskDetails} aria-label="Close task details">×</button>
+              </header>
+              <form className="task-details-form" onSubmit={saveTaskDetails}>
+                <label>
+                  <span>Task title</span>
+                  <input autoFocus maxLength={240} required value={detailsDraft.task} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, task: event.target.value }))} />
+                </label>
+                <label>
+                  <span>Description</span>
+                  <textarea rows={5} maxLength={3000} value={detailsDraft.description} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, description: event.target.value }))} placeholder="Add context, steps or useful details for this task..." />
+                </label>
+                <div className="task-details-fields">
+                  <label>
+                    <span>Due date</span>
+                    <input type="date" value={detailsDraft.dueDate} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, dueDate: event.target.value }))} />
+                  </label>
+                  <label>
+                    <span>Priority</span>
+                    <select value={detailsDraft.priority} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, priority: event.target.value }))}>
+                      <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Category</span>
+                    <select value={detailsDraft.category} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, category: event.target.value }))}>
+                      <option value="Work">Work</option><option value="Personal">Personal</option><option value="Projects">Projects</option><option value="Other">Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Repeat</span>
+                    <select value={detailsDraft.recurrence} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, recurrence: event.target.value }))}>
+                      <option value="none">Never</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="task-details-linked-note">
+                  <strong>Linked note</strong>
+                  {linkedNote ? (
+                    <div>
+                      <span>{linkedNote.title || "Untitled note"}</span>
+                      {onOpenSourceNote && <button type="button" onClick={() => { onOpenSourceNote(linkedNote); closeTaskDetails(); }}>Open linked note</button>}
+                    </div>
+                  ) : (
+                    <p>{detailTask?.sourceNoteId ? "The original note is no longer available." : "This task is not linked to a note."}</p>
+                  )}
+                  {detailTask?.source && <small>Created from: {detailTask.source}</small>}
+                </div>
+                <footer className="task-details-actions">
+                  <button type="button" className="task-details-cancel" onClick={closeTaskDetails}>Cancel</button>
+                  <button type="submit" className="primary-button" disabled={!detailsDraft.task.trim()}>Save changes</button>
+                </footer>
+              </form>
+            </section>
+          </div>
+        );
+      })()}
       <p className="task-storage-note">Your tasks are saved in this browser on this device.</p>
     </section>
   );
