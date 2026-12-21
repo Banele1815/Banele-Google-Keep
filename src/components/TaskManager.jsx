@@ -9,6 +9,8 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkPriority, setBulkPriority] = useState("medium");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
 
@@ -33,6 +35,30 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       return sortBy === "oldest" ? aCreated - bCreated : bCreated - aCreated;
     });
   }, [tasks, filter, categoryFilter, searchQuery, sortBy]);
+
+  const selectedVisibleCount = visibleTasks.filter((task) => selectedIds.includes(task.id)).length;
+  const allVisibleSelected = visibleTasks.length > 0 && selectedVisibleCount === visibleTasks.length;
+
+  function toggleSelection(taskId) {
+    setSelectedIds((current) => current.includes(taskId) ? current.filter((id) => id !== taskId) : [...current, taskId]);
+  }
+
+  function toggleSelectVisible() {
+    const visibleIds = visibleTasks.map((task) => task.id);
+    setSelectedIds((current) => allVisibleSelected
+      ? current.filter((id) => !visibleIds.includes(id))
+      : [...new Set([...current, ...visibleIds])]);
+  }
+
+  function bulkUpdate(patch) {
+    onTasksChange((current) => current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch } : task));
+    setSelectedIds([]);
+  }
+
+  function bulkDelete() {
+    onTasksChange((current) => current.filter((task) => !selectedIds.includes(task.id)));
+    setSelectedIds([]);
+  }
 
   const completedCount = tasks.filter((task) => task.completed).length;
 
@@ -200,9 +226,36 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
         </label>
       </div>
 
+      {visibleTasks.length > 0 && (
+        <div className="task-bulk-toolbar" aria-label="Bulk task actions">
+          <label className="task-select-visible">
+            <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectVisible} />
+            Select visible ({selectedVisibleCount}/{visibleTasks.length})
+          </label>
+          {selectedIds.length > 0 && (
+            <div className="task-bulk-actions">
+              <span>{selectedIds.length} selected</span>
+              <button type="button" onClick={() => bulkUpdate({ completed: true })}>Complete</button>
+              <label>
+                <span className="sr-only">Set selected task priority</span>
+                <select value={bulkPriority} onChange={(event) => setBulkPriority(event.target.value)} style={fieldStyle}>
+                  <option value="high">High priority</option>
+                  <option value="medium">Medium priority</option>
+                  <option value="low">Low priority</option>
+                </select>
+              </label>
+              <button type="button" onClick={() => bulkUpdate({ priority: bulkPriority })}>Apply priority</button>
+              <button type="button" className="delete" onClick={bulkDelete}>Delete selected</button>
+              <button type="button" onClick={() => setSelectedIds([])}>Clear</button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="task-list">
         {visibleTasks.length ? visibleTasks.map((task) => (
           <article className={`task-row ${task.completed ? "is-completed" : ""}`} key={task.id}>
+            <input className="task-checkbox" type="checkbox" checked={selectedIds.includes(task.id)} onChange={() => toggleSelection(task.id)} aria-label={`Select task: ${task.task}`} />
             <input className="task-checkbox" type="checkbox" checked={Boolean(task.completed)} onChange={() => toggleTask(task.id)} aria-label={task.completed ? "Mark task as incomplete" : "Mark task as complete"} />
             <div className="task-main">
               {editingId === task.id ? (
