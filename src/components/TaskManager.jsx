@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-function TaskManager({ tasks, onTasksChange }) {
+function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [filter, setFilter] = useState("all");
   const [newTask, setNewTask] = useState("");
   const [editingId, setEditingId] = useState("");
@@ -95,6 +95,10 @@ function TaskManager({ tasks, onTasksChange }) {
                     {task.dueDate && <span>Due: {task.dueDate}</span>}
                     {task.priority && <span className={`priority-${task.priority}`}>{task.priority} priority</span>}
                     {task.source && <span>{task.source}</span>}
+                    {task.sourceNoteId && <button type="button" className="task-source-link" onClick={() => {
+                      const sourceNote = notes.find((note) => note.id === task.sourceNoteId);
+                      if (sourceNote && onOpenSourceNote) onOpenSourceNote(sourceNote);
+                    }}>View source note: {task.sourceNoteTitle || "Open note"}</button>}
                   </div>
                 </>
               )}
