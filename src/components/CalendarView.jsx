@@ -20,6 +20,7 @@ function CalendarView({ tasks = [], onOpenTasks }) {
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
+  const [viewMode, setViewMode] = useState("month");
 
   const todayKey = dateKey(new Date());
   const monthLabel = visibleMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -34,6 +35,17 @@ function CalendarView({ tasks = [], onOpenTasks }) {
       return date;
     });
   }, [visibleMonth]);
+
+  const weekDays = useMemo(() => {
+    const selected = parseDate(selectedDate) || new Date();
+    const start = new Date(selected);
+    start.setDate(selected.getDate() - selected.getDay());
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      return date;
+    });
+  }, [selectedDate]);
 
   const tasksByDate = useMemo(() => {
     const grouped = {};
@@ -55,6 +67,13 @@ function CalendarView({ tasks = [], onOpenTasks }) {
 
   function changeMonth(offset) {
     setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+  }
+
+  function changeWeek(offset) {
+    const selected = parseDate(selectedDate) || new Date();
+    selected.setDate(selected.getDate() + offset * 7);
+    setSelectedDate(dateKey(selected));
+    setVisibleMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
   }
 
   function showToday() {
@@ -93,12 +112,16 @@ function CalendarView({ tasks = [], onOpenTasks }) {
               <span>{tasks.filter((task) => task.dueDate?.startsWith(`${visibleMonth.getFullYear()}-${String(visibleMonth.getMonth() + 1).padStart(2, "0")}-`)).length} scheduled</span>
             </div>
             <div className="calendar-month-actions">
+              <div className="calendar-view-switch" role="group" aria-label="Calendar view">
+                <button type="button" className={viewMode === "month" ? "active" : ""} aria-pressed={viewMode === "month"} onClick={() => setViewMode("month")}>Month</button>
+                <button type="button" className={viewMode === "week" ? "active" : ""} aria-pressed={viewMode === "week"} onClick={() => setViewMode("week")}>Week</button>
+              </div>
               <button type="button" onClick={showToday}>Today</button>
-              <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button>
-              <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>›</button>
+              <button type="button" aria-label={viewMode === "month" ? "Previous month" : "Previous week"} onClick={() => viewMode === "month" ? changeMonth(-1) : changeWeek(-1)}>‹</button>
+              <button type="button" aria-label={viewMode === "month" ? "Next month" : "Next week"} onClick={() => viewMode === "month" ? changeMonth(1) : changeWeek(1)}>›</button>
             </div>
           </div>
-          <div className="calendar-grid">
+          {viewMode === "month" ? <div className="calendar-grid">
             {WEEKDAYS.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
             {monthDays.map((date) => {
               const key = dateKey(date);
@@ -126,7 +149,16 @@ function CalendarView({ tasks = [], onOpenTasks }) {
                 </button>
               );
             })}
-          </div>
+          </div> : <div className="calendar-week-grid">
+            {weekDays.map((date) => {
+              const key = dateKey(date);
+              const dayTasks = tasksByDate[key] || [];
+              return <button type="button" key={key} className={`calendar-week-day ${key === selectedDate ? "selected" : ""} ${key === todayKey ? "today" : ""}`} onClick={() => setSelectedDate(key)} aria-pressed={key === selectedDate}>
+                <span>{WEEKDAYS[date.getDay()]}</span><strong>{date.getDate()}</strong><small>{dayTasks.length} {dayTasks.length === 1 ? "task" : "tasks"}</small>
+                <div className="calendar-week-task-list">{dayTasks.slice(0, 4).map((task) => <span key={task.id} className={task.completed ? "completed" : ""}>{task.task}</span>)}{dayTasks.length > 4 && <small>+{dayTasks.length - 4} more</small>}</div>
+              </button>;
+            })}
+          </div>}
           <p className="calendar-legend"><span /> Open task <span className="completed-legend" /> Completed task</p>
         </section>
 
