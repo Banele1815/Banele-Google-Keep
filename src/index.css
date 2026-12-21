@@ -1334,3 +1334,16 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .analytics-empty,.analytics-data-note { margin:0; color:var(--muted); font-size:.73rem; line-height:1.5; }
 @media(max-width:760px) { .analytics-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .task-analytics-page { padding:1.1rem .85rem; } }
 @media(max-width:380px) { .analytics-stat-card { padding:.8rem; } .analytics-stat-card strong { font-size:1.45rem; } .analytics-week-chart { gap:.35rem; } }
+
+
+/* Browser task notification settings */
+.notification-center { width:min(760px,calc(100% - 2rem)); margin:clamp(1.5rem,5vw,4rem) auto; padding:clamp(1.1rem,3vw,1.8rem); display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1rem; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 30px rgba(0,0,0,.04); }
+.notification-center-copy h3 { margin:.25rem 0 .45rem; color:var(--text); font-size:1.35rem; font-weight:600; }
+.notification-center-copy > p:not(.eyebrow) { max-width:540px; margin:0 0 .6rem; color:var(--muted); font-size:.86rem; line-height:1.55; }
+.notification-center-copy small,.notification-permission-status { color:var(--muted); font-size:.74rem; }
+.notification-center-actions { display:grid; justify-items:center; gap:.55rem; }
+.notification-toggle { min-height:42px; padding:.65rem 1rem; border:1px solid var(--accent-strong); border-radius:9px; background:var(--accent-strong); color:#202124; font-size:.8rem; font-weight:650; white-space:nowrap; }
+.notification-toggle.is-enabled { background:var(--surface); color:var(--text); border-color:var(--border); }
+.notification-status-message { grid-column:1/-1; margin:0; padding:.7rem .8rem; border-radius:8px; background:var(--hover-bg); color:var(--text); font-size:.78rem; line-height:1.45; }
+.notification-disclaimer { grid-column:1/-1; margin:0; color:var(--muted); font-size:.7rem; line-height:1.5; }
+@media(max-width:560px) { .notification-center { grid-template-columns:1fr; margin:1rem auto; } .notification-center-actions { justify-items:stretch; } .notification-toggle { width:100%; } }
