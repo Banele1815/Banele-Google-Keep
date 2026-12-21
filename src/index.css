@@ -985,3 +985,18 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .task-category-filter { display:flex; align-items:center; gap:.6rem; margin:.85rem 0; color:var(--muted); font-size:.78rem; }
 .task-category-chip { display:inline-flex; align-items:center; width:fit-content; padding:.22rem .55rem; border-radius:999px; background:var(--accent-light); color:var(--accent-strong); font-size:.68rem; font-weight:600; }
 @media(max-width:640px) { .task-category-filter { align-items:flex-start; flex-direction:column; } }
+
+
+/* Dashboard task statistics */
+.task-dashboard-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dashboard-task-progress { margin: -1.3rem 0 2.3rem; padding: 1.35rem 1.5rem; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.dashboard-task-progress-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.dashboard-task-progress-heading h3 { margin:0; color:var(--text); font:500 1.35rem Georgia,serif; }
+.dashboard-task-progress-heading .eyebrow { margin-bottom:.35rem; }
+.dashboard-task-progress-heading > strong { color:var(--accent-strong); font-size:1.5rem; }
+.dashboard-progress-track { height:10px; margin:1rem 0 .5rem; overflow:hidden; border-radius:99px; background:var(--hover-bg); }
+.dashboard-progress-track span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .25s ease; }
+.dashboard-progress-footer { display:flex; justify-content:space-between; color:var(--muted); font-size:.75rem; }
+.dashboard-task-progress > .text-button { margin-top:.65rem; }
+@media(max-width:900px) { .task-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .task-dashboard-stats { grid-template-columns:1fr; } .dashboard-task-progress { margin-top:-.5rem; padding:1rem; } }
