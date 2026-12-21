@@ -246,6 +246,8 @@ function App() {
           <AIWorkspace onAddTasks={handleAddTasks} />
         ) : currentView === "tasks" ? (
           <TaskManager tasks={tasks} onTasksChange={setTasks} notes={notes} onOpenSourceNote={(note) => handleEdit(note)} />
+        ) : currentView === "notifications" ? (
+          <NotificationCenter tasks={tasks} />
         ) : currentView === "analytics" ? (
           <TaskAnalytics tasks={tasks} />
         ) : currentView === "calendar" ? (
@@ -280,7 +282,6 @@ function App() {
           </>
         )}
       </main>
-      <NotificationCenter tasks={tasks} />
       <NoteModal
         isOpen={isModalOpen}
         editingNote={editingNote}
