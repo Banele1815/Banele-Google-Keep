@@ -1106,3 +1106,10 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
   .task-bulk-actions > span { grid-column:1/-1; }
   .task-bulk-actions button, .task-bulk-actions select { width:100%; min-height:40px; }
 }
+
+
+/* Recurring task controls */
+.task-create-form select, .task-row select { max-width:100%; }
+@media(max-width:640px) {
+  .task-create-form select { min-height:40px; }
+}
