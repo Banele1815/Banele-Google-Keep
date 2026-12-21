@@ -25,7 +25,7 @@ function Sidebar({ currentView, onViewChange }) {
             className={`nav-item ${currentView === item.view ? "active" : ""}`}
             onClick={() => onViewChange(item.view)}
           >
-            {item.view === "ai" || item.view === "tasks"
+            {["ai", "tasks", "calendar", "analytics"].includes(item.view)
               ? <span className="nav-ai-icon" aria-hidden="true">{item.icon}</span>
               : <img src={`/assets/${item.icon}`} alt="" />}
             <span>{item.label}</span>
