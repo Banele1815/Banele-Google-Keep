@@ -46,7 +46,7 @@ function AIWorkspace({ onAddTasks }) {
 
   function handleAddTasks() {
     if (!result.actionItems.length || tasksAdded) return;
-    onAddTasks(result.actionItems);
+    onAddTasks(result.actionItems, notes.trim());
     setTasksAdded(true);
   }
 
