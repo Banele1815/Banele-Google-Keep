@@ -5,14 +5,17 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [newTask, setNewTask] = useState("");
   const [newPriority, setNewPriority] = useState("medium");
   const [newDueDate, setNewDueDate] = useState("");
+  const [newCategory, setNewCategory] = useState("Personal");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
 
   const visibleTasks = useMemo(() => tasks.filter((task) => {
-    if (filter === "active") return !task.completed;
-    if (filter === "completed") return task.completed;
+    if (filter === "active" && task.completed) return false;
+    if (filter === "completed" && !task.completed) return false;
+    if (categoryFilter !== "all" && (task.category || "Other") !== categoryFilter) return false;
     return true;
-  }), [tasks, filter]);
+  }), [tasks, filter, categoryFilter]);
 
   const completedCount = tasks.filter((task) => task.completed).length;
 
@@ -34,6 +37,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
     setNewTask("");
     setNewPriority("medium");
     setNewDueDate("");
+    setNewCategory("Personal");
   }
 
   function toggleTask(taskId) {
@@ -91,6 +95,13 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
         </select>
         <label className="sr-only" htmlFor="new-task-due-date">Task due date</label>
         <input id="new-task-due-date" type="date" value={newDueDate} onChange={(event) => setNewDueDate(event.target.value)} aria-label="Due date" style={fieldStyle} />
+        <label className="sr-only" htmlFor="new-task-category">Task category</label>
+        <select id="new-task-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} style={fieldStyle}>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+          <option value="Projects">Projects</option>
+          <option value="Other">Other</option>
+        </select>
         <button className="primary-button" type="submit" disabled={!newTask.trim()}>Add task</button>
       </form>
 
@@ -100,6 +111,17 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
             {option === "all" ? `All (${tasks.length})` : option === "active" ? `To do (${tasks.length - completedCount})` : `Completed (${completedCount})`}
           </button>
         ))}
+      </div>
+
+      <div className="task-category-filter">
+        <label htmlFor="task-category-filter">Category</label>
+        <select id="task-category-filter" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} style={fieldStyle}>
+          <option value="all">All categories</option>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+          <option value="Projects">Projects</option>
+          <option value="Other">Other</option>
+        </select>
       </div>
 
       <div className="task-list">
@@ -117,6 +139,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                 <>
                   <strong>{task.task}</strong>
                   <div className="task-meta">
+                    <span className="task-category-chip">{task.category || "Other"}</span>
                     {task.owner && <span>Owner: {task.owner}</span>}
                     {task.source && <span>{task.source}</span>}
                     {task.sourceNoteId && <button type="button" className="task-source-link" onClick={() => {
@@ -131,6 +154,15 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                         <option value="high">High</option>
                         <option value="medium">Medium</option>
                         <option value="low">Low</option>
+                      </select>
+                    </label>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
+                      Category
+                      <select aria-label={`Category for ${task.task}`} value={["Work", "Personal", "Projects", "Other"].includes(task.category) ? task.category : "Other"} onChange={(event) => updateTaskField(task.id, "category", event.target.value)} style={fieldStyle}>
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Projects">Projects</option>
+                        <option value="Other">Other</option>
                       </select>
                     </label>
                     <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
