@@ -9,6 +9,7 @@ import AIWorkspace from "./components/AIWorkspace";
 import TaskManager from "./components/TaskManager";
 import CalendarView from "./components/CalendarView";
 import TaskAnalytics from "./components/TaskAnalytics";
+import NotificationCenter from "./components/NotificationCenter";
 
 const STORAGE_KEY = "keep-clone-notes-v1";
 const THEME_KEY = "keep-clone-theme";
@@ -279,6 +280,7 @@ function App() {
           </>
         )}
       </main>
+      <NotificationCenter tasks={tasks} />
       <NoteModal
         isOpen={isModalOpen}
         editingNote={editingNote}
