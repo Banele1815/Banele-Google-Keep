@@ -1,0 +1,155 @@
+import { useMemo, useState } from "react";
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function dateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function parseDate(value) {
+  if (!value || typeof value !== "string") return null;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const date = new Date(year, month - 1, day);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function CalendarView({ tasks = [], onOpenTasks }) {
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
+
+  const todayKey = dateKey(new Date());
+  const monthLabel = visibleMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  const monthDays = useMemo(() => {
+    const firstDay = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+    const start = new Date(firstDay);
+    start.setDate(1 - firstDay.getDay());
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      return date;
+    });
+  }, [visibleMonth]);
+
+  const tasksByDate = useMemo(() => {
+    const grouped = {};
+    tasks.forEach((task) => {
+      const parsed = parseDate(task.dueDate);
+      if (!parsed) return;
+      const key = dateKey(parsed);
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(task);
+    });
+    return grouped;
+  }, [tasks]);
+
+  const selectedTasks = tasksByDate[selectedDate] || [];
+  const overdueTasks = tasks.filter((task) => !task.completed && task.dueDate && task.dueDate < todayKey);
+  const selectedDateLabel = parseDate(selectedDate)?.toLocaleDateString(undefined, {
+    weekday: "long", month: "long", day: "numeric", year: "numeric",
+  }) || "Selected date";
+
+  function changeMonth(offset) {
+    setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+  }
+
+  function showToday() {
+    const today = new Date();
+    setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelectedDate(dateKey(today));
+  }
+
+  return (
+    <section className="calendar-page">
+      <header className="calendar-heading">
+        <div>
+          <p className="eyebrow">YOUR TIME, IN VIEW</p>
+          <h2>Calendar</h2>
+          <p>See what’s due and plan the days ahead.</p>
+        </div>
+        <div className="calendar-summary">
+          <strong>{tasks.filter((task) => !task.completed && task.dueDate).length}</strong>
+          <span>open tasks with due dates</span>
+        </div>
+      </header>
+
+      {overdueTasks.length > 0 && (
+        <button type="button" className="calendar-overdue" onClick={() => { setSelectedDate(todayKey); onOpenTasks?.(); }}>
+          <span className="calendar-overdue-dot" />
+          <span><strong>{overdueTasks.length} overdue {overdueTasks.length === 1 ? "task" : "tasks"}</strong><small>Open your task manager to review them</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
+
+      <div className="calendar-layout">
+        <section className="calendar-card" aria-label="Monthly task calendar">
+          <div className="calendar-month-toolbar">
+            <div>
+              <h3>{monthLabel}</h3>
+              <span>{tasks.filter((task) => task.dueDate?.startsWith(`${visibleMonth.getFullYear()}-${String(visibleMonth.getMonth() + 1).padStart(2, "0")}-`)).length} scheduled</span>
+            </div>
+            <div className="calendar-month-actions">
+              <button type="button" onClick={showToday}>Today</button>
+              <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button>
+              <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>›</button>
+            </div>
+          </div>
+          <div className="calendar-grid">
+            {WEEKDAYS.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
+            {monthDays.map((date) => {
+              const key = dateKey(date);
+              const dayTasks = tasksByDate[key] || [];
+              const isCurrentMonth = date.getMonth() === visibleMonth.getMonth();
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  className={`calendar-day ${isCurrentMonth ? "" : "outside-month"} ${key === selectedDate ? "selected" : ""} ${key === todayKey ? "today" : ""}`}
+                  onClick={() => setSelectedDate(key)}
+                  aria-pressed={key === selectedDate}
+                  aria-label={`${date.toDateString()}, ${dayTasks.length} tasks`}
+                >
+                  <span className="calendar-day-number">{date.getDate()}</span>
+                  {dayTasks.length > 0 && (
+                    <span className="calendar-day-tasks">
+                      {dayTasks.slice(0, 2).map((task) => (
+                        <span key={task.id} className={`calendar-task-marker ${task.completed ? "completed" : ""}`}>{task.task}</span>
+                      ))}
+                      {dayTasks.length > 2 && <small>+{dayTasks.length - 2} more</small>}
+                    </span>
+                  )}
+                  {dayTasks.length > 0 && <span className="calendar-mobile-count">{dayTasks.length}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="calendar-legend"><span /> Open task <span className="completed-legend" /> Completed task</p>
+        </section>
+
+        <aside className="calendar-agenda">
+          <p className="eyebrow">YOUR AGENDA</p>
+          <h3>{selectedDateLabel}</h3>
+          {selectedTasks.length > 0 ? (
+            <div className="calendar-agenda-list">
+              {selectedTasks.map((task) => (
+                <div className={`calendar-agenda-task ${task.completed ? "completed" : ""}`} key={task.id}>
+                  <span className="calendar-agenda-status">{task.completed ? "✓" : "○"}</span>
+                  <div><strong>{task.task}</strong><small>{task.category || "Other"} · {(task.priority || "No priority").toLowerCase()} priority</small></div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="calendar-agenda-empty"><span>✦</span><strong>Nothing scheduled</strong><p>This day is clear. Add a task with a due date to see it here.</p></div>
+          )}
+          <button type="button" className="primary-button calendar-open-tasks" onClick={onOpenTasks}>Open task manager</button>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+export default CalendarView;
