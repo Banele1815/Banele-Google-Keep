@@ -174,6 +174,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       priority: task.priority || "medium",
       category: task.category || "Other",
       recurrence: task.recurrence || "none",
+      reminderAt: task.reminderAt || "",
       subtasks: Array.isArray(task.subtasks) ? task.subtasks.map((item) => ({ ...item })) : [],
     });
   }
@@ -202,7 +203,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
     event.preventDefault();
     if (!detailsDraft || !detailsDraft.task.trim()) return;
     onTasksChange((current) => current.map((task) => task.id === detailsTaskId
-      ? { ...task, ...detailsDraft, task: detailsDraft.task.trim(), description: detailsDraft.description.trim() }
+      ? { ...task, ...detailsDraft, task: detailsDraft.task.trim(), description: detailsDraft.description.trim(), reminderAt: detailsDraft.reminderAt || "" }
       : task));
     setDetailsTaskId("");
     setDetailsDraft(null);
@@ -465,6 +466,10 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                   <label>
                     <span>Due date</span>
                     <input type="date" value={detailsDraft.dueDate} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, dueDate: event.target.value }))} />
+                  </label>
+                  <label>
+                    <span>Reminder date & time</span>
+                    <input type="datetime-local" value={detailsDraft.reminderAt ? (() => { const date = new Date(detailsDraft.reminderAt); return Number.isNaN(date.getTime()) ? "" : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); })() : ""} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} onChange={(event) => setDetailsDraft((draft) => ({ ...draft, reminderAt: event.target.value ? new Date(event.target.value).toISOString() : "" }))} />
                   </label>
                   <label>
                     <span>Priority</span>
