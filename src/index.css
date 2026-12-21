@@ -1078,3 +1078,15 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
     padding-inline: .9rem;
   }
 }
+
+
+/* Task search and sorting controls */
+.task-search-sort { display:flex; align-items:end; gap:.85rem; margin:1rem 0; }
+.task-search-field, .task-sort-field { display:grid; gap:.35rem; color:var(--muted); font-size:.72rem; }
+.task-search-field { flex:1; min-width:0; }
+.task-search-field input { width:100%; min-width:0; box-sizing:border-box; padding:.65rem .75rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:.8rem; }
+.task-sort-field select { min-height:38px; }
+@media(max-width:640px) {
+  .task-search-sort { align-items:stretch; flex-direction:column; }
+  .task-sort-field { grid-template-columns:auto minmax(0,1fr); align-items:center; }
+}
