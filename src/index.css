@@ -1178,3 +1178,30 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
  .calendar-mobile-count { display:grid; place-items:center; width:18px; height:18px; border-radius:50%; background:var(--accent-light); color:var(--accent-strong); font-size:.62rem; }
  .calendar-weekday { font-size:.62rem; }
 }
+
+
+/* Weekly calendar view */
+.calendar-view-switch { display:flex; padding:3px; gap:2px; border:1px solid var(--border); border-radius:9px; background:var(--bg); }
+.calendar-view-switch button { min-width:48px; min-height:32px; border:0; border-radius:6px; background:transparent; color:var(--muted); font-size:.7rem; }
+.calendar-view-switch button.active { background:var(--accent-light); color:var(--accent-strong); font-weight:700; }
+.calendar-week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.45rem; }
+.calendar-week-day { display:flex; flex-direction:column; align-items:flex-start; min-width:0; min-height:210px; padding:.65rem; border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text); text-align:left; }
+.calendar-week-day > span { color:var(--muted); font-size:.68rem; font-weight:700; }
+.calendar-week-day > strong { display:grid; place-items:center; width:29px; height:29px; margin:.35rem 0; border-radius:50%; font-size:.85rem; }
+.calendar-week-day.today > strong { background:var(--accent-strong); color:white; }
+.calendar-week-day.selected { border-color:var(--accent); background:var(--accent-light); }
+.calendar-week-day > small { color:var(--muted); font-size:.63rem; }
+.calendar-week-task-list { display:grid; width:100%; gap:.3rem; margin-top:.6rem; }
+.calendar-week-task-list span { overflow:hidden; padding:.3rem; border-radius:5px; background:var(--surface); color:var(--text); font-size:.65rem; text-overflow:ellipsis; white-space:nowrap; }
+.calendar-week-task-list span.completed { color:var(--muted); text-decoration:line-through; }
+.calendar-week-task-list > small { color:var(--muted); font-size:.62rem; }
+@media(max-width:850px) {
+  .calendar-week-grid { grid-template-columns:repeat(7,minmax(90px,1fr)); overflow-x:auto; padding-bottom:.4rem; }
+  .calendar-week-day { min-height:170px; }
+}
+@media(max-width:640px) {
+  .calendar-month-actions { flex-wrap:wrap; justify-content:flex-end; }
+  .calendar-view-switch button { min-height:36px; }
+  .calendar-week-grid { grid-template-columns:repeat(7,minmax(72px,1fr)); }
+  .calendar-week-day { min-height:130px; padding:.4rem; }
+}
