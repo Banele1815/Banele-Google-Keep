@@ -179,7 +179,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   }
 
   function addSubtask(event) {
-    event.preventDefault();
+    event?.preventDefault?.();
     const title = newSubtaskText.trim();
     if (!title || !detailsDraft) return;
     const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `subtask-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -505,10 +505,10 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                       </div>
                     ))}
                   </div>
-                  <form className="task-subtask-add" onSubmit={addSubtask}>
+                  <div className="task-subtask-add">
                     <input value={newSubtaskText} maxLength={180} onChange={(event) => setNewSubtaskText(event.target.value)} placeholder="Add a checklist item..." aria-label="New checklist item" />
-                    <button type="submit" disabled={!newSubtaskText.trim()}>Add</button>
-                  </form>
+                    <button type="button" onClick={addSubtask} disabled={!newSubtaskText.trim()}>Add</button>
+                  </div>
                 </section>
                 <div className="task-details-linked-note">
                   <strong>Linked note</strong>
