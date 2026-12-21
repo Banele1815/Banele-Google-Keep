@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [filter, setFilter] = useState("all");
   const [newTask, setNewTask] = useState("");
+  const [newPriority, setNewPriority] = useState("medium");
+  const [newDueDate, setNewDueDate] = useState("");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
 
@@ -22,18 +24,24 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       id: typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `task-${Date.now()}`,
       task: cleanTask,
       owner: "",
-      dueDate: "",
-      priority: "",
+      dueDate: newDueDate,
+      priority: newPriority,
       completed: false,
       source: "Added manually",
       createdAt: new Date().toISOString(),
     };
     onTasksChange((current) => [task, ...current]);
     setNewTask("");
+    setNewPriority("medium");
+    setNewDueDate("");
   }
 
   function toggleTask(taskId) {
     onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, completed: !task.completed } : task));
+  }
+
+  function updateTaskField(taskId, field, value) {
+    onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, [field]: value } : task));
   }
 
   function saveEdit(taskId) {
@@ -47,6 +55,16 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   function deleteTask(taskId) {
     onTasksChange((current) => current.filter((task) => task.id !== taskId));
   }
+
+  const fieldStyle = {
+    minWidth: 0,
+    padding: "0.38rem 0.5rem",
+    border: "1px solid var(--border)",
+    borderRadius: "7px",
+    background: "var(--bg)",
+    color: "var(--text)",
+    fontSize: "0.75rem",
+  };
 
   return (
     <section className="task-manager-page">
@@ -65,6 +83,14 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       <form className="task-create-form" onSubmit={addTask}>
         <label className="sr-only" htmlFor="new-task-input">Add a task</label>
         <input id="new-task-input" value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder="Add a task to your list..." maxLength={240} />
+        <label className="sr-only" htmlFor="new-task-priority">Task priority</label>
+        <select id="new-task-priority" value={newPriority} onChange={(event) => setNewPriority(event.target.value)} style={fieldStyle}>
+          <option value="high">High priority</option>
+          <option value="medium">Medium priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        <label className="sr-only" htmlFor="new-task-due-date">Task due date</label>
+        <input id="new-task-due-date" type="date" value={newDueDate} onChange={(event) => setNewDueDate(event.target.value)} aria-label="Due date" style={fieldStyle} />
         <button className="primary-button" type="submit" disabled={!newTask.trim()}>Add task</button>
       </form>
 
@@ -92,13 +118,26 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                   <strong>{task.task}</strong>
                   <div className="task-meta">
                     {task.owner && <span>Owner: {task.owner}</span>}
-                    {task.dueDate && <span>Due: {task.dueDate}</span>}
-                    {task.priority && <span className={`priority-${task.priority}`}>{task.priority} priority</span>}
                     {task.source && <span>{task.source}</span>}
                     {task.sourceNoteId && <button type="button" className="task-source-link" onClick={() => {
                       const sourceNote = notes.find((note) => note.id === task.sourceNoteId);
                       if (sourceNote && onOpenSourceNote) onOpenSourceNote(sourceNote);
                     }}>View source note: {task.sourceNoteTitle || "Open note"}</button>}
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.45rem", marginTop: "0.65rem" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
+                      Priority
+                      <select aria-label={`Priority for ${task.task}`} value={["high", "medium", "low"].includes(task.priority) ? task.priority : "medium"} onChange={(event) => updateTaskField(task.id, "priority", event.target.value)} style={fieldStyle}>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                      </select>
+                    </label>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.72rem" }}>
+                      Due date
+                      <input type="date" aria-label={`Due date for ${task.task}`} value={task.dueDate || ""} onChange={(event) => updateTaskField(task.id, "dueDate", event.target.value)} style={fieldStyle} />
+                    </label>
+                    {task.dueDate && <span style={{ color: "var(--muted)", fontSize: "0.72rem" }}>{new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}</span>}
                   </div>
                 </>
               )}
