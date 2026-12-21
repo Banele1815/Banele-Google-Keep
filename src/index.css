@@ -976,3 +976,6 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
   .task-row { align-items: flex-start; flex-wrap: wrap; }
   .task-actions { margin-left: 1.8rem; }
 }
+
+.task-source-link { display: inline; padding: 0; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; font-size: inherit; cursor: pointer; }
+.task-source-link:hover { opacity: .75; }
