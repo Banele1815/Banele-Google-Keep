@@ -8,6 +8,7 @@ import Dashboard from "./components/Dashboard";
 import AIWorkspace from "./components/AIWorkspace";
 import TaskManager from "./components/TaskManager";
 import CalendarView from "./components/CalendarView";
+import TaskAnalytics from "./components/TaskAnalytics";
 
 const STORAGE_KEY = "keep-clone-notes-v1";
 const THEME_KEY = "keep-clone-theme";
@@ -244,6 +245,8 @@ function App() {
           <AIWorkspace onAddTasks={handleAddTasks} />
         ) : currentView === "tasks" ? (
           <TaskManager tasks={tasks} onTasksChange={setTasks} notes={notes} onOpenSourceNote={(note) => handleEdit(note)} />
+        ) : currentView === "analytics" ? (
+          <TaskAnalytics tasks={tasks} />
         ) : currentView === "calendar" ? (
           <CalendarView tasks={tasks} onTasksChange={setTasks} onOpenTasks={() => handleViewChange("tasks")} />
         ) : (
