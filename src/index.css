@@ -979,3 +979,9 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 
 .task-source-link { display: inline; padding: 0; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; font-size: inherit; cursor: pointer; }
 .task-source-link:hover { opacity: .75; }
+
+
+/* Task categories */
+.task-category-filter { display:flex; align-items:center; gap:.6rem; margin:.85rem 0; color:var(--muted); font-size:.78rem; }
+.task-category-chip { display:inline-flex; align-items:center; width:fit-content; padding:.22rem .55rem; border-radius:999px; background:var(--accent-light); color:var(--accent-strong); font-size:.68rem; font-weight:600; }
+@media(max-width:640px) { .task-category-filter { align-items:flex-start; flex-direction:column; } }
