@@ -1278,3 +1278,24 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
  .task-details-actions { position:sticky; bottom:-1rem; padding:.8rem 0 .2rem; background:var(--surface); }
  .task-details-actions button { flex:1; }
 }
+
+
+/* Task checklist and subtask editor */
+.task-subtasks-section { display:grid; gap:.7rem; padding:.9rem; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
+.task-subtasks-heading { display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.task-subtasks-heading > div { display:grid; gap:.2rem; }
+.task-subtasks-heading strong { color:var(--text); font-size:.82rem; }
+.task-subtasks-heading small, .task-subtasks-heading > span { color:var(--muted); font-size:.7rem; }
+.task-subtasks-progress { height:6px; overflow:hidden; border-radius:999px; background:var(--border); }
+.task-subtasks-progress span { display:block; height:100%; border-radius:inherit; background:var(--accent-strong); transition:width .18s ease; }
+.task-subtasks-list { display:grid; gap:.45rem; }
+.task-subtask-row { display:grid; grid-template-columns:18px minmax(0,1fr) 30px; align-items:center; gap:.45rem; }
+.task-subtask-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent-strong); }
+.task-subtask-row input:not([type="checkbox"]) { width:100%; min-width:0; padding:.45rem .55rem; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:.78rem; }
+.task-subtask-row input.completed { color:var(--muted); text-decoration:line-through; }
+.task-subtask-row button { width:30px; height:30px; border:0; border-radius:6px; background:transparent; color:var(--muted); font-size:1.15rem; cursor:pointer; }
+.task-subtask-row button:hover { background:var(--surface); color:var(--text); }
+.task-subtask-add { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem; }
+.task-subtask-add input { min-width:0; padding:.55rem .65rem; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:.78rem; }
+.task-subtask-add button { min-width:58px; padding:.45rem .7rem; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:.76rem; font-weight:600; }
+.task-subtask-add button:disabled { opacity:.45; cursor:not-allowed; }
