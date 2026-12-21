@@ -57,7 +57,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   function bulkUpdate(patch) {
     onTasksChange((current) => {
       const selected = current.filter((task) => selectedIds.includes(task.id));
-      const updated = current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch } : task);
+      const updated = current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch, ...(patch.completed === true ? { completedAt: new Date().toISOString() } : {}) } : task);
       if (patch.completed !== true) return updated;
       const followUps = selected.filter((task) => !task.completed).map((task) => {
         const nextDate = nextOccurrenceDate(task.dueDate, task.recurrence);
@@ -147,7 +147,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       createdAt: new Date().toISOString(),
       source: task.source || "Recurring task",
     } : null;
-    onTasksChange((current) => current.map((item) => item.id === task.id ? { ...item, completed: true } : item)
+    onTasksChange((current) => current.map((item) => item.id === task.id ? { ...item, completed: true, completedAt: new Date().toISOString() } : item)
       .concat(nextTask ? [nextTask] : []));
   }
 
