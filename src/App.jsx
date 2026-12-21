@@ -233,6 +233,8 @@ function App() {
         {currentView === "dashboard" ? (
           <Dashboard
             notes={notes}
+            tasks={tasks}
+            onOpenTasks={() => handleViewChange("tasks")}
             onOpenNotes={() => handleViewChange("notes")}
             onOpenAI={() => handleViewChange("ai")}
             onCreateNote={() => { setEditingNote(null); setIsModalOpen(true); }}
