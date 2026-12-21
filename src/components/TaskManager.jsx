@@ -16,6 +16,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [editingText, setEditingText] = useState("");
   const [detailsTaskId, setDetailsTaskId] = useState("");
   const [detailsDraft, setDetailsDraft] = useState(null);
+  const [newSubtaskText, setNewSubtaskText] = useState("");
 
   const visibleTasks = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
@@ -173,7 +174,28 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       priority: task.priority || "medium",
       category: task.category || "Other",
       recurrence: task.recurrence || "none",
+      subtasks: Array.isArray(task.subtasks) ? task.subtasks.map((item) => ({ ...item })) : [],
     });
+  }
+
+  function addSubtask(event) {
+    event.preventDefault();
+    const title = newSubtaskText.trim();
+    if (!title || !detailsDraft) return;
+    const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `subtask-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    setDetailsDraft((draft) => ({ ...draft, subtasks: [...draft.subtasks, { id, title, completed: false }] }));
+    setNewSubtaskText("");
+  }
+
+  function updateSubtask(subtaskId, patch) {
+    setDetailsDraft((draft) => ({
+      ...draft,
+      subtasks: draft.subtasks.map((item) => item.id === subtaskId ? { ...item, ...patch } : item),
+    }));
+  }
+
+  function removeSubtask(subtaskId) {
+    setDetailsDraft((draft) => ({ ...draft, subtasks: draft.subtasks.filter((item) => item.id !== subtaskId) }));
   }
 
   function saveTaskDetails(event) {
@@ -463,6 +485,31 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
                     </select>
                   </label>
                 </div>
+                <section className="task-subtasks-section" aria-label="Subtasks">
+                  <div className="task-subtasks-heading">
+                    <div>
+                      <strong>Checklist</strong>
+                      <small>{detailsDraft.subtasks.filter((item) => item.completed).length} of {detailsDraft.subtasks.length} completed</small>
+                    </div>
+                    {detailsDraft.subtasks.length > 0 && <span>{Math.round((detailsDraft.subtasks.filter((item) => item.completed).length / detailsDraft.subtasks.length) * 100)}%</span>}
+                  </div>
+                  {detailsDraft.subtasks.length > 0 && <div className="task-subtasks-progress" role="progressbar" aria-valuemin={0} aria-valuemax={detailsDraft.subtasks.length} aria-valuenow={detailsDraft.subtasks.filter((item) => item.completed).length}>
+                    <span style={{ width: `${(detailsDraft.subtasks.filter((item) => item.completed).length / detailsDraft.subtasks.length) * 100}%` }} />
+                  </div>}
+                  <div className="task-subtasks-list">
+                    {detailsDraft.subtasks.map((item) => (
+                      <div className="task-subtask-row" key={item.id}>
+                        <input type="checkbox" checked={Boolean(item.completed)} onChange={(event) => updateSubtask(item.id, { completed: event.target.checked })} aria-label={`Mark ${item.title} ${item.completed ? "incomplete" : "complete"}`} />
+                        <input className={item.completed ? "completed" : ""} aria-label="Subtask title" maxLength={180} value={item.title} onChange={(event) => updateSubtask(item.id, { title: event.target.value })} />
+                        <button type="button" onClick={() => removeSubtask(item.id)} aria-label={`Remove ${item.title}`}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                  <form className="task-subtask-add" onSubmit={addSubtask}>
+                    <input value={newSubtaskText} maxLength={180} onChange={(event) => setNewSubtaskText(event.target.value)} placeholder="Add a checklist item..." aria-label="New checklist item" />
+                    <button type="submit" disabled={!newSubtaskText.trim()}>Add</button>
+                  </form>
+                </section>
                 <div className="task-details-linked-note">
                   <strong>Linked note</strong>
                   {linkedNote ? (
