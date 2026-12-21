@@ -82,7 +82,24 @@ function App() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  function handleAddTasks(actionItems) {
+  function handleAddTasks(actionItems, sourceText) {
+    const sourceId = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `note-${Date.now()}`;
+    const firstLine = String(sourceText || "").split("\n").map((line) => line.trim()).find(Boolean) || "AI notes";
+    const sourceTitle = firstLine.slice(0, 70);
+    const sourceNote = {
+      id: sourceId,
+      title: sourceTitle,
+      text: String(sourceText || "").trim(),
+      color: "default",
+      tags: ["ai-generated"],
+      reminderAt: "",
+      archived: false,
+      deleted: false,
+      pinned: false,
+      createdAt: new Date().toISOString(),
+    };
+    setNotes((currentNotes) => [sourceNote, ...currentNotes]);
+
     const newTasks = actionItems
       .filter((item) => item && typeof item.task === "string" && item.task.trim())
       .map((item) => ({
@@ -93,6 +110,8 @@ function App() {
         priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "",
         completed: false,
         source: "AI Assistant",
+        sourceNoteId: sourceId,
+        sourceNoteTitle: sourceTitle,
         createdAt: new Date().toISOString(),
       }));
     if (newTasks.length) {
@@ -221,7 +240,7 @@ function App() {
         ) : currentView === "ai" ? (
           <AIWorkspace onAddTasks={handleAddTasks} />
         ) : currentView === "tasks" ? (
-          <TaskManager tasks={tasks} onTasksChange={setTasks} />
+          <TaskManager tasks={tasks} onTasksChange={setTasks} notes={notes} onOpenSourceNote={(note) => handleEdit(note)} />
         ) : (
           <>
             {currentView === "notes" && (
