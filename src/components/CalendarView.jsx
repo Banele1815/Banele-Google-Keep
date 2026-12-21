@@ -14,7 +14,9 @@ function parseDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [draggingTaskId, setDraggingTaskId] = useState(null);
+function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {
+  const [draggingTaskId, setDraggingTaskId] = useState(null);
+  const [pendingTaskId, setPendingTaskId] = useState(null);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -65,7 +67,41 @@ function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [dr
     weekday: "long", month: "long", day: "numeric", year: "numeric",
   }) || "Selected date";
 
-  function handleTaskDragStart(event, taskId) {\n    setDraggingTaskId(taskId);\n    event.dataTransfer.effectAllowed = "move";\n    event.dataTransfer.setData("text/plain", taskId);\n  }\n\n  function handleDateDragOver(event) {\n    event.preventDefault();\n    event.dataTransfer.dropEffect = "move";\n  }\n\n  function handleDateDrop(event, date) {\n    event.preventDefault();\n    const taskId = event.dataTransfer.getData("text/plain") || draggingTaskId;\n    if (!taskId || !onTasksChange) return;\n    const dueDate = dateKey(date);\n    onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, dueDate } : task));\n    setSelectedDate(dueDate);\n    setDraggingTaskId(null);\n  }\n\n  function changeMonth(offset) {
+  function handleTaskTap(taskId) {
+    setPendingTaskId((current) => current === taskId ? null : taskId);
+  }
+
+  function handleDateSelect(date) {
+    const dueDate = dateKey(date);
+    if (pendingTaskId && onTasksChange) {
+      onTasksChange((current) => current.map((task) => task.id === pendingTaskId ? { ...task, dueDate } : task));
+      setPendingTaskId(null);
+    }
+    setSelectedDate(dueDate);
+  }
+
+  function handleTaskDragStart(event, taskId) {
+    setDraggingTaskId(taskId);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", taskId);
+  }
+
+  function handleDateDragOver(event) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  }
+
+  function handleDateDrop(event, date) {
+    event.preventDefault();
+    const taskId = event.dataTransfer.getData("text/plain") || draggingTaskId;
+    if (!taskId || !onTasksChange) return;
+    const dueDate = dateKey(date);
+    onTasksChange((current) => current.map((task) => task.id === taskId ? { ...task, dueDate } : task));
+    setSelectedDate(dueDate);
+    setDraggingTaskId(null);
+  }
+
+  function changeMonth(offset) {
     setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
   }
 
@@ -132,7 +168,7 @@ function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [dr
                   type="button"
                   key={key}
                   className={`calendar-day ${isCurrentMonth ? "" : "outside-month"} ${key === selectedDate ? "selected" : ""} ${key === todayKey ? "today" : ""}`}
-                  onClick={() => setSelectedDate(key)}
+                  onClick={() => handleDateSelect(date)}
                   aria-pressed={key === selectedDate}
                   aria-label={`${date.toDateString()}, ${dayTasks.length} tasks`}
                 >
@@ -140,7 +176,7 @@ function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [dr
                   {dayTasks.length > 0 && (
                     <span className="calendar-day-tasks">
                       {dayTasks.slice(0, 2).map((task) => (
-                        <span key={task.id} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} className={`calendar-task-marker ${task.completed ? "completed" : ""} ${draggingTaskId === task.id ? "dragging" : ""}`} title="Drag to another date">{task.task}</span>
+                        <span key={task.id} onClick={(event) => { event.stopPropagation(); handleTaskTap(task.id); }} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleTaskTap(task.id); } }} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} className={`calendar-task-marker ${task.completed ? "completed" : ""} ${draggingTaskId === task.id ? "dragging" : ""} ${pendingTaskId === task.id ? "move-selected" : ""}`} title="Drag to another date">{task.task}</span>
                       ))}
                       {dayTasks.length > 2 && <small>+{dayTasks.length - 2} more</small>}
                     </span>
@@ -155,10 +191,11 @@ function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [dr
               const dayTasks = tasksByDate[key] || [];
               return <button type="button" key={key} className={`calendar-week-day ${key === selectedDate ? "selected" : ""} ${key === todayKey ? "today" : ""}`} onClick={() => setSelectedDate(key)} onDragOver={handleDateDragOver} onDrop={(event) => handleDateDrop(event, date)} aria-pressed={key === selectedDate}>
                 <span>{WEEKDAYS[date.getDay()]}</span><strong>{date.getDate()}</strong><small>{dayTasks.length} {dayTasks.length === 1 ? "task" : "tasks"}</small>
-                <div className="calendar-week-task-list">{dayTasks.slice(0, 4).map((task) => <span key={task.id} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} className={`${task.completed ? "completed" : ""} ${draggingTaskId === task.id ? "dragging" : ""}`} title="Drag to another date">{task.task}</span>)}{dayTasks.length > 4 && <small>+{dayTasks.length - 4} more</small>}</div>
+                <div className="calendar-week-task-list">{dayTasks.slice(0, 4).map((task) => <span key={task.id} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} className={`${task.completed ? "completed" : ""} ${draggingTaskId === task.id ? "dragging" : ""} ${pendingTaskId === task.id ? "move-selected" : ""}`} title="Drag to another date">{task.task}</span>)}{dayTasks.length > 4 && <small>+{dayTasks.length - 4} more</small>}</div>
               </button>;
             })}
           </div>}
+          {pendingTaskId && <div className="calendar-move-hint" role="status">Task selected. Tap a destination date to move it. <button type="button" onClick={() => setPendingTaskId(null)}>Cancel</button></div>}
           <p className="calendar-legend"><span /> Open task <span className="completed-legend" /> Completed task</p>
         </section>
 
@@ -168,7 +205,7 @@ function CalendarView({ tasks = [], onTasksChange, onOpenTasks }) {\n  const [dr
           {selectedTasks.length > 0 ? (
             <div className="calendar-agenda-list">
               {selectedTasks.map((task) => (
-                <div className={`calendar-agenda-task ${task.completed ? "completed" : ""}`} key={task.id} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} title="Drag this task onto another calendar date">
+                <div className={`calendar-agenda-task ${task.completed ? "completed" : ""} ${pendingTaskId === task.id ? "move-selected" : ""}`} key={task.id} onClick={() => handleTaskTap(task.id)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleTaskTap(task.id); } }} draggable onDragStart={(event) => handleTaskDragStart(event, task.id)} onDragEnd={() => setDraggingTaskId(null)} title="Drag this task onto another calendar date">
                   <span className="calendar-agenda-status">{task.completed ? "✓" : "○"}</span>
                   <div><strong>{task.task}</strong><small>{task.category || "Other"} · {(task.priority || "No priority").toLowerCase()} priority</small></div>
                 </div>
