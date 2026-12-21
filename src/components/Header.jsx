@@ -5,6 +5,7 @@ const viewTitles = {
   labels: "Labels",
   archive: "Archive",
   bin: "Bin",
+  planner: "Daily Planner",
 };
 
 function Header({
