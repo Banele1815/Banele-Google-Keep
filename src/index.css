@@ -1382,3 +1382,10 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .planner-task time { flex:0 0 auto; }
 .planner-empty { margin:.35rem 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
 @media(max-width:700px) { .daily-planner { width:calc(100% - 1.5rem); margin:1rem auto; } .planner-columns { grid-template-columns:1fr; } .planner-header { align-items:flex-start; flex-direction:column; } .planner-header .primary-button { width:100%; } .planner-task time { max-width:76px; text-align:right; } }
+
+/* Daily planner quick-add task form */
+.planner-quick-add { display:grid; grid-template-columns:minmax(180px,1fr) minmax(135px,auto) minmax(105px,auto) auto; gap:.55rem; margin:0 0 1rem; padding:.8rem; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.planner-quick-add input,.planner-quick-add select { width:100%; min-width:0; min-height:40px; padding:.55rem .65rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:.8rem; }
+.planner-quick-add .primary-button { min-height:40px; padding:.55rem .9rem; border-radius:8px; background:var(--accent-strong); color:#202124; font-size:.8rem; font-weight:650; }
+@media(max-width:700px) { .planner-quick-add { grid-template-columns:1fr 1fr; } .planner-quick-add input:first-of-type { grid-column:1/-1; } .planner-quick-add .primary-button { width:100%; } }
+@media(max-width:380px) { .planner-quick-add { grid-template-columns:1fr; } .planner-quick-add input:first-of-type { grid-column:auto; } }
