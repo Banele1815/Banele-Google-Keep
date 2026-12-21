@@ -52,7 +52,23 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   }
 
   function bulkUpdate(patch) {
-    onTasksChange((current) => current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch } : task));
+    onTasksChange((current) => {
+      const selected = current.filter((task) => selectedIds.includes(task.id));
+      const updated = current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch } : task);
+      if (patch.completed !== true) return updated;
+      const followUps = selected.filter((task) => !task.completed).map((task) => {
+        const nextDate = nextOccurrenceDate(task.dueDate, task.recurrence);
+        return nextDate ? {
+          ...task,
+          id: typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `task-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          dueDate: nextDate,
+          completed: false,
+          createdAt: new Date().toISOString(),
+          source: task.source || "Recurring task",
+        } : null;
+      }).filter(Boolean);
+      return [...updated, ...followUps];
+    });
     setSelectedIds([]);
   }
 
@@ -95,6 +111,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       dueDate: newDueDate,
       priority: newPriority,
       category: newCategory,
+      recurrence: newRecurrence,
       completed: false,
       source: "Added manually",
       createdAt: new Date().toISOString(),
