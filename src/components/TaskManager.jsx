@@ -7,15 +7,32 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [newDueDate, setNewDueDate] = useState("");
   const [newCategory, setNewCategory] = useState("Personal");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
 
-  const visibleTasks = useMemo(() => tasks.filter((task) => {
-    if (filter === "active" && task.completed) return false;
-    if (filter === "completed" && !task.completed) return false;
-    if (categoryFilter !== "all" && (task.category || "Other") !== categoryFilter) return false;
-    return true;
-  }), [tasks, filter, categoryFilter]);
+  const visibleTasks = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    const priorityRank = { high: 0, medium: 1, low: 2 };
+    return tasks.filter((task) => {
+      if (filter === "active" && task.completed) return false;
+      if (filter === "completed" && !task.completed) return false;
+      if (categoryFilter !== "all" && (task.category || "Other") !== categoryFilter) return false;
+      if (query) {
+        const searchable = [task.task, task.owner, task.category, task.source, task.sourceNoteTitle]
+          .filter(Boolean).join(" ").toLocaleLowerCase();
+        if (!searchable.includes(query)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      if (sortBy === "priority") return (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1);
+      if (sortBy === "dueDate") return (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31");
+      const aCreated = new Date(a.createdAt || 0).getTime();
+      const bCreated = new Date(b.createdAt || 0).getTime();
+      return sortBy === "oldest" ? aCreated - bCreated : bCreated - aCreated;
+    });
+  }, [tasks, filter, categoryFilter, searchQuery, sortBy]);
 
   const completedCount = tasks.filter((task) => task.completed).length;
 
@@ -165,6 +182,22 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
           <option value="Projects">Projects</option>
           <option value="Other">Other</option>
         </select>
+      </div>
+
+      <div className="task-search-sort">
+        <label className="task-search-field" htmlFor="task-search">
+          <span>Search tasks</span>
+          <input id="task-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search task names, categories or notes..." />
+        </label>
+        <label className="task-sort-field" htmlFor="task-sort">
+          <span>Sort by</span>
+          <select id="task-sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)} style={fieldStyle}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="dueDate">Due date</option>
+            <option value="priority">Priority</option>
+          </select>
+        </label>
       </div>
 
       <div className="task-list">
