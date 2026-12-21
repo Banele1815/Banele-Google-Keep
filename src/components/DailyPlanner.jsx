@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 function dateKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -9,7 +9,15 @@ function formatDate(value, options = { weekday: "short", month: "short", day: "n
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(undefined, options).format(date);
 }
 
+function todayDateValue() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 function DailyPlanner({ tasks, onTasksChange, onOpenTasks }) {
+  const [quickTask, setQuickTask] = useState("");
+  const [quickDueDate, setQuickDueDate] = useState(todayDateValue());
+  const [quickPriority, setQuickPriority] = useState("medium");
   const today = new Date();
   const todayKey = dateKey(today);
   const tomorrow = new Date(today);
@@ -39,6 +47,16 @@ function DailyPlanner({ tasks, onTasksChange, onOpenTasks }) {
   const progress = totalToday ? Math.round((completedToday / totalToday) * 100) : 0;
   const focusTasks = [...groups.overdue, ...groups.today, ...groups.tomorrow, ...groups.upcoming, ...groups.unscheduled].slice(0, 3);
 
+  function addQuickTask(event) {
+    event.preventDefault();
+    const title = quickTask.trim();
+    if (!title) return;
+    const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `task-${Date.now()}`;
+    onTasksChange((current) => [{ id, task: title, owner: "", dueDate: quickDueDate, priority: quickPriority, category: "Personal", recurrence: "none", completed: false, source: "Added from Daily Planner", createdAt: new Date().toISOString() }, ...current]);
+    setQuickTask("");
+    setQuickPriority("medium");
+  }
+
   function toggleComplete(taskId) {
     onTasksChange((current) => current.map((task) => task.id === taskId
       ? { ...task, completed: true, completedAt: new Date().toISOString() }
@@ -66,6 +84,15 @@ function DailyPlanner({ tasks, onTasksChange, onOpenTasks }) {
         <div><p className="eyebrow">YOUR DAY, AT A GLANCE</p><h2>Daily Planner</h2><p>{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(today)}</p></div>
         <button type="button" className="primary-button" onClick={onOpenTasks}>Manage tasks</button>
       </header>
+      <form className="planner-quick-add" onSubmit={addQuickTask}>
+        <label className="sr-only" htmlFor="planner-quick-task">New task</label>
+        <input id="planner-quick-task" value={quickTask} onChange={(event) => setQuickTask(event.target.value)} placeholder="What needs to get done?" maxLength={240} required />
+        <label className="sr-only" htmlFor="planner-quick-date">Due date</label>
+        <input id="planner-quick-date" type="date" value={quickDueDate} onChange={(event) => setQuickDueDate(event.target.value)} />
+        <label className="sr-only" htmlFor="planner-quick-priority">Priority</label>
+        <select id="planner-quick-priority" value={quickPriority} onChange={(event) => setQuickPriority(event.target.value)}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+        <button type="submit" className="primary-button">Add task</button>
+      </form>
       <section className="planner-progress">
         <div><span>Today's completion</span><strong>{progress}%</strong></div>
         <div className="planner-progress-track"><span style={{ width: `${progress}%` }} /></div>
