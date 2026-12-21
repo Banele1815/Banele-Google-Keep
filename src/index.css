@@ -1205,3 +1205,11 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
   .calendar-week-grid { grid-template-columns:repeat(7,minmax(72px,1fr)); }
   .calendar-week-day { min-height:130px; padding:.4rem; }
 }
+
+
+/* Calendar drag and drop interactions */
+.calendar-task-marker[draggable="true"], .calendar-week-task-list span[draggable="true"], .calendar-agenda-task[draggable="true"] { cursor:grab; }
+.calendar-task-marker.dragging, .calendar-week-task-list span.dragging { opacity:.45; }
+.calendar-day:has(.calendar-task-marker.dragging), .calendar-week-day:has(.dragging) { outline:2px dashed var(--accent); outline-offset:-4px; }
+.calendar-day[ondrop], .calendar-week-day[ondrop] { transition:background .15s ease, outline-color .15s ease; }
+.calendar-agenda-task[draggable="true"]:active, .calendar-task-marker[draggable="true"]:active { cursor:grabbing; }
