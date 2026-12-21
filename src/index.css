@@ -1213,3 +1213,38 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .calendar-day:has(.calendar-task-marker.dragging), .calendar-week-day:has(.dragging) { outline:2px dashed var(--accent); outline-offset:-4px; }
 .calendar-day[ondrop], .calendar-week-day[ondrop] { transition:background .15s ease, outline-color .15s ease; }
 .calendar-agenda-task[draggable="true"]:active, .calendar-task-marker[draggable="true"]:active { cursor:grabbing; }
+
+
+/* Mobile tap-to-move calendar interactions */
+.calendar-agenda-task[role="button"] { cursor:pointer; }
+.calendar-agenda-task.move-selected, .calendar-task-marker.move-selected, .calendar-week-task-list span.move-selected {
+  outline:2px solid var(--accent-strong);
+  outline-offset:2px;
+  background:var(--accent-light);
+}
+.calendar-move-hint {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.6rem;
+  margin-top:.8rem;
+  padding:.75rem .9rem;
+  border:1px solid var(--accent);
+  border-radius:9px;
+  background:var(--accent-light);
+  color:var(--text);
+  font-size:.78rem;
+}
+.calendar-move-hint button {
+  border:0;
+  padding:.35rem .6rem;
+  border-radius:6px;
+  background:var(--surface);
+  color:var(--text);
+  font-weight:600;
+}
+@media (hover:none), (pointer:coarse) {
+  .calendar-task-marker[draggable="true"], .calendar-week-task-list span[draggable="true"], .calendar-agenda-task[draggable="true"] { cursor:pointer; }
+  .calendar-day { touch-action:pan-y; }
+}
