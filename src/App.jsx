@@ -245,7 +245,7 @@ function App() {
         ) : currentView === "tasks" ? (
           <TaskManager tasks={tasks} onTasksChange={setTasks} notes={notes} onOpenSourceNote={(note) => handleEdit(note)} />
         ) : currentView === "calendar" ? (
-          <CalendarView tasks={tasks} onOpenTasks={() => handleViewChange("tasks")} />
+          <CalendarView tasks={tasks} onTasksChange={setTasks} onOpenTasks={() => handleViewChange("tasks")} />
         ) : (
           <>
             {currentView === "notes" && (
