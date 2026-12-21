@@ -19,6 +19,27 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
 
   const completedCount = tasks.filter((task) => task.completed).length;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const reminderTasks = tasks
+    .filter((task) => !task.completed && task.dueDate)
+    .map((task) => ({ ...task, dueAt: new Date(`${task.dueDate}T00:00:00`) }))
+    .filter((task) => !Number.isNaN(task.dueAt.getTime()))
+    .sort((a, b) => a.dueAt - b.dueAt);
+  const overdueReminders = reminderTasks.filter((task) => task.dueDate < todayKey);
+  const upcomingReminders = reminderTasks.filter((task) => task.dueDate >= todayKey && (task.dueAt - today) / 86400000 <= 7);
+  const featuredReminders = [...overdueReminders, ...upcomingReminders].slice(0, 4);
+
+  function getReminderLabel(task) {
+    if (task.dueDate < todayKey) return "Overdue";
+    if (task.dueDate === todayKey) return "Due today";
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowKey = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    return task.dueDate === tomorrowKey ? "Due tomorrow" : "Coming up";
+  }
+
   function addTask(event) {
     event.preventDefault();
     const cleanTask = newTask.trim();
@@ -84,6 +105,27 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
           <small>tasks completed</small>
         </div>
       </header>
+
+      {featuredReminders.length > 0 && (
+        <section className="task-reminder-panel" aria-label="Upcoming task reminders">
+          <div className="task-reminder-heading">
+            <div>
+              <p className="eyebrow">STAY ONE STEP AHEAD</p>
+              <h3>Task reminders</h3>
+            </div>
+            <span>{overdueReminders.length} overdue · {upcomingReminders.length} coming up</span>
+          </div>
+          <div className="task-reminder-list">
+            {featuredReminders.map((task) => (
+              <div className="task-reminder-item" key={task.id}>
+                <span className={task.dueDate < todayKey ? "task-reminder-dot overdue" : "task-reminder-dot"} />
+                <strong>{task.task}</strong>
+                <span className={task.dueDate < todayKey ? "task-reminder-status overdue" : "task-reminder-status"}>{getReminderLabel(task)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <form className="task-create-form" onSubmit={addTask}>
         <label className="sr-only" htmlFor="new-task-input">Add a task</label>
