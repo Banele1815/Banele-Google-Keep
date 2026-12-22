@@ -72,7 +72,7 @@ function App() {
   const [editingNote, setEditingNote] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [theme, setTheme] = useState(loadTheme);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);\n  const [isListView, setIsListView] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
