@@ -1393,3 +1393,22 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .planner-quick-add .primary-button { min-height:40px; padding:.55rem .9rem; border-radius:8px; background:var(--accent-strong); color:#202124; font-size:.8rem; font-weight:650; }
 @media(max-width:700px) { .planner-quick-add { grid-template-columns:1fr 1fr; } .planner-quick-add input:first-of-type { grid-column:1/-1; } .planner-quick-add .primary-button { width:100%; } }
 @media(max-width:380px) { .planner-quick-add { grid-template-columns:1fr; } .planner-quick-add input:first-of-type { grid-column:auto; } }
+
+
+/* Responsive bulk task editing controls */
+.task-bulk-actions { display:flex; align-items:flex-end; flex-wrap:wrap; gap:.65rem; width:100%; }
+.task-bulk-summary { display:grid; gap:.15rem; min-width:150px; align-self:center; }
+.task-bulk-summary strong { color:var(--text); font-size:.8rem; }
+.task-bulk-summary span { color:var(--muted); font-size:.68rem; }
+.task-bulk-edit-field { display:grid; grid-template-columns:auto minmax(90px,1fr) auto; align-items:center; gap:.35rem; padding:.35rem; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+.task-bulk-edit-field label { color:var(--muted); font-size:.7rem; font-weight:600; }
+.task-bulk-edit-field button,.task-bulk-actions > button { min-height:34px; padding:.4rem .65rem; border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text); font-size:.7rem; font-weight:650; }
+.task-bulk-actions > button.delete { border-color:rgba(190,60,60,.35); color:#c34b4b; }
+@media(max-width:640px) {
+  .task-bulk-actions { display:grid; grid-template-columns:1fr 1fr; align-items:stretch; }
+  .task-bulk-summary { grid-column:1/-1; }
+  .task-bulk-edit-field { grid-template-columns:1fr; align-items:stretch; min-width:0; }
+  .task-bulk-edit-field select,.task-bulk-edit-field input { width:100%; box-sizing:border-box; min-height:38px; }
+  .task-bulk-edit-field button,.task-bulk-actions > button { min-height:38px; }
+}
+@media(max-width:380px) { .task-bulk-actions { grid-template-columns:1fr; } }
