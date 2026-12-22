@@ -363,8 +363,16 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       <div className="task-list">
         {visibleTasks.length ? visibleTasks.map((task) => (
           <article className={`task-row ${task.completed ? "is-completed" : ""}`} key={task.id}>
-            <input className="task-checkbox" type="checkbox" checked={selectedIds.includes(task.id)} onChange={() => toggleSelection(task.id)} aria-label={`Select task: ${task.task}`} />
-            <input className="task-checkbox" type="checkbox" checked={Boolean(task.completed)} onChange={() => toggleTask(task.id)} aria-label={task.completed ? "Mark task as incomplete" : "Mark task as complete"} />
+            <div className="task-row-checkboxes">
+              <label className="task-checkbox-control">
+                <input className="task-checkbox" type="checkbox" checked={selectedIds.includes(task.id)} onChange={() => toggleSelection(task.id)} aria-label={`Select task for bulk actions: ${task.task}`} />
+                <span>Select</span>
+              </label>
+              <label className="task-checkbox-control">
+                <input className="task-checkbox" type="checkbox" checked={Boolean(task.completed)} onChange={() => toggleTask(task.id)} aria-label={task.completed ? `Mark task as incomplete: ${task.task}` : `Mark task as complete: ${task.task}`} />
+                <span>{task.completed ? "Done" : "Complete"}</span>
+              </label>
+            </div>
             <div className="task-main">
               {editingId === task.id ? (
                 <form className="task-edit-form" onSubmit={(event) => { event.preventDefault(); saveEdit(task.id); }}>
