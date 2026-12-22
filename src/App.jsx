@@ -72,7 +72,8 @@ function App() {
   const [editingNote, setEditingNote] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [theme, setTheme] = useState(loadTheme);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);\n  const [isListView, setIsListView] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isListView, setIsListView] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
@@ -238,6 +239,9 @@ function App() {
           onThemeToggle={() => setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark")}
           onMenuToggle={() => setIsMobileMenuOpen((open) => !open)}
           isMobileMenuOpen={isMobileMenuOpen}
+          isListView={isListView}
+          onListViewToggle={() => setIsListView((current) => !current)}
+          onNavigate={handleViewChange}
         />
         {currentView === "dashboard" ? (
           <Dashboard
@@ -278,6 +282,7 @@ function App() {
               <NotesGrid
                 notes={visibleNotes}
                 currentView={currentView}
+                isListView={isListView}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onArchive={handleArchive}
