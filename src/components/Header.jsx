@@ -89,6 +89,7 @@ function Header({
           <img src="/assets/refresh-icon.png" alt="" />
         </button>
 
+        {["dashboard", "notes", "reminders", "labels", "archive", "bin"].includes(currentView) && (
         <button
           type="button"
           className={`icon-button secondary-action ${isListView ? "is-active" : ""}`}
@@ -99,6 +100,7 @@ function Header({
         >
           <img src="/assets/list-view-icon.png" alt="" />
         </button>
+        )}
 
         <button
           type="button"
