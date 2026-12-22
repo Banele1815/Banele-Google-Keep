@@ -352,7 +352,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectVisible} />
             Select visible ({selectedVisibleCount}/{visibleTasks.length})
           </label>
-          {selectedIds.length > 0 && (
+          {selectedVisibleCount > 0 && (
             <div className="task-bulk-actions">
               <div className="task-bulk-summary">
                 <strong>{selectedVisibleCount} selected</strong>
