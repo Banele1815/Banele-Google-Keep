@@ -1506,6 +1506,20 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
   .header-app-links button { min-height:76px; }
   .profile-summary strong { font-size:.9rem; }
   .profile-summary small { font-size:.78rem; }
-  .notes-grid.notes-list-view .note-card { flex-direction:column; }
-  .notes-grid.notes-list-view .note-actions { width:100%; }
+  .notes-grid.notes-list-view .note-card { flex-direction:row; align-items:flex-start; }
+  .notes-grid.notes-list-view .note-actions { width:auto; flex:0 0 auto; }
+}
+
+
+/* List/grid toggle also controls the dashboard's recent notes and remains distinct on mobile. */
+.recent-notes-grid.recent-notes-list-view { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+.recent-notes-grid.recent-notes-list-view .recent-note { display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:start; column-gap:.75rem; row-gap:.25rem; min-height:0; padding:.85rem 1rem; }
+.recent-notes-grid.recent-notes-list-view .recent-note-dot { grid-row:1 / span 2; margin:.35rem 0 0; }
+.recent-notes-grid.recent-notes-list-view .recent-note h4 { min-width:0; margin:0; }
+.recent-notes-grid.recent-notes-list-view .recent-note p { grid-column:2 / 4; }
+.recent-notes-grid.recent-notes-list-view .recent-note-date { grid-column:3; grid-row:1; margin:0; white-space:nowrap; }
+@media(max-width:640px) {
+  .recent-notes-grid.recent-notes-list-view .recent-note { grid-template-columns:8px minmax(0,1fr); }
+  .recent-notes-grid.recent-notes-list-view .recent-note-date { grid-column:2; grid-row:auto; }
+  .recent-notes-grid.recent-notes-list-view .recent-note p { grid-column:2; }
 }
