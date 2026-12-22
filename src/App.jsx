@@ -247,6 +247,7 @@ function App() {
           <Dashboard
             notes={notes}
             tasks={tasks}
+            isListView={isListView}
             onOpenTasks={() => handleViewChange("tasks")}
             onOpenNotes={() => handleViewChange("notes")}
             onOpenAI={() => handleViewChange("ai")}

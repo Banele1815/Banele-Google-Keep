@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-function Dashboard({ notes, tasks = [], onOpenNotes, onOpenAI, onCreateNote, onOpenTasks }) {
+function Dashboard({ notes, tasks = [], isListView = false, onOpenNotes, onOpenAI, onCreateNote, onOpenTasks }) {
   const active = useMemo(() => notes.filter(n => !n.deleted && !n.archived), [notes]);
   const pinned = active.filter(n => n.pinned);
   const reminders = active.filter(n => n.reminderAt);
@@ -37,7 +37,7 @@ function Dashboard({ notes, tasks = [], onOpenNotes, onOpenAI, onCreateNote, onO
       <button className="text-button" type="button" onClick={onOpenTasks}>Open task manager →</button>
     </section>
     <section className="dashboard-section"><div className="section-heading"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h3>Recent notes</h3></div><button className="text-button" onClick={onOpenNotes}>View all notes →</button></div>
-      {recent.length ? <div className="recent-notes-grid">{recent.map(note=><article className="recent-note" key={note.id}><span className="recent-note-dot"/><h4>{note.title || "Untitled note"}</h4><p>{note.text || "No additional details"}</p><span className="recent-note-date">{note.createdAt ? new Date(note.createdAt).toLocaleDateString() : "Recently"}</span></article>)}</div> : <div className="dashboard-empty"><span>✎</span><div><strong>Your workspace starts with an idea.</strong><p>Create your first note and it will show up here.</p></div><button className="text-button" onClick={onCreateNote}>Create a note →</button></div>}
+      {recent.length ? <div className={`recent-notes-grid ${isListView ? "recent-notes-list-view" : ""}`}>{recent.map(note=><article className="recent-note" key={note.id}><span className="recent-note-dot"/><h4>{note.title || "Untitled note"}</h4><p>{note.text || "No additional details"}</p><span className="recent-note-date">{note.createdAt ? new Date(note.createdAt).toLocaleDateString() : "Recently"}</span></article>)}</div> : <div className="dashboard-empty"><span>✎</span><div><strong>Your workspace starts with an idea.</strong><p>Create your first note and it will show up here.</p></div><button className="text-button" onClick={onCreateNote}>Create a note →</button></div>}
     </section>
     <section className="dashboard-next-step"><div className="next-step-icon">✦</div><div><strong>Make space for your next big idea.</strong><p>Capture it now. Organise it when you're ready.</p></div><button className="secondary-button" onClick={onCreateNote}>Quick capture</button></section>
   </div>;
