@@ -12,6 +12,9 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   const [sortBy, setSortBy] = useState("newest");
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkPriority, setBulkPriority] = useState("medium");
+  const [bulkCategory, setBulkCategory] = useState("Personal");
+  const [bulkDueDate, setBulkDueDate] = useState("");
+  const [bulkRecurrence, setBulkRecurrence] = useState("none");
   const [editingId, setEditingId] = useState("");
   const [editingText, setEditingText] = useState("");
   const [detailsTaskId, setDetailsTaskId] = useState("");
@@ -342,19 +345,47 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
           </label>
           {selectedIds.length > 0 && (
             <div className="task-bulk-actions">
-              <span>{selectedIds.length} selected</span>
-              <button type="button" onClick={() => bulkUpdate({ completed: true })}>Complete</button>
-              <label>
-                <span className="sr-only">Set selected task priority</span>
-                <select value={bulkPriority} onChange={(event) => setBulkPriority(event.target.value)} style={fieldStyle}>
-                  <option value="high">High priority</option>
-                  <option value="medium">Medium priority</option>
-                  <option value="low">Low priority</option>
+              <div className="task-bulk-summary">
+                <strong>{selectedIds.length} selected</strong>
+                <span>Choose a field, then apply it to every selected task.</span>
+              </div>
+              <button type="button" onClick={() => bulkUpdate({ completed: true })}>Complete selected</button>
+              <div className="task-bulk-edit-field">
+                <label htmlFor="bulk-task-priority">Priority</label>
+                <select id="bulk-task-priority" value={bulkPriority} onChange={(event) => setBulkPriority(event.target.value)} style={fieldStyle}>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
                 </select>
-              </label>
-              <button type="button" onClick={() => bulkUpdate({ priority: bulkPriority })}>Apply priority</button>
+                <button type="button" onClick={() => bulkUpdate({ priority: bulkPriority })}>Apply</button>
+              </div>
+              <div className="task-bulk-edit-field">
+                <label htmlFor="bulk-task-category">Category</label>
+                <select id="bulk-task-category" value={bulkCategory} onChange={(event) => setBulkCategory(event.target.value)} style={fieldStyle}>
+                  <option value="Work">Work</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Projects">Projects</option>
+                  <option value="Other">Other</option>
+                </select>
+                <button type="button" onClick={() => bulkUpdate({ category: bulkCategory })}>Apply</button>
+              </div>
+              <div className="task-bulk-edit-field">
+                <label htmlFor="bulk-task-due-date">Due date</label>
+                <input id="bulk-task-due-date" type="date" value={bulkDueDate} onChange={(event) => setBulkDueDate(event.target.value)} style={fieldStyle} />
+                <button type="button" onClick={() => bulkUpdate({ dueDate: bulkDueDate })}>Apply</button>
+              </div>
+              <div className="task-bulk-edit-field">
+                <label htmlFor="bulk-task-repeat">Repeat</label>
+                <select id="bulk-task-repeat" value={bulkRecurrence} onChange={(event) => setBulkRecurrence(event.target.value)} style={fieldStyle}>
+                  <option value="none">Never</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+                <button type="button" onClick={() => bulkUpdate({ recurrence: bulkRecurrence })}>Apply</button>
+              </div>
               <button type="button" className="delete" onClick={bulkDelete}>Delete selected</button>
-              <button type="button" onClick={() => setSelectedIds([])}>Clear</button>
+              <button type="button" onClick={() => setSelectedIds([])}>Clear selection</button>
             </div>
           )}
         </div>
