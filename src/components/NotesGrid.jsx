@@ -3,6 +3,7 @@ import NoteCard from "./NoteCard";
 function NotesGrid({
   notes,
   currentView,
+  isListView = false,
   onEdit,
   onDelete,
   onArchive,
@@ -29,7 +30,7 @@ function NotesGrid({
   }
 
   return (
-    <div className="notes-grid" aria-live="polite">
+    <div className={`notes-grid ${isListView ? "notes-list-view" : ""}`} aria-live="polite">
       {notes.map((note) => (
         <NoteCard
           key={note.id}
