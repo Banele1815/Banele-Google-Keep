@@ -14,6 +14,8 @@ function Header({
   onSearchChange,
   theme,
   onThemeToggle,
+  onMenuToggle,
+  isMobileMenuOpen,
 }) {
   const nextThemeLabel =
     theme === "dark" ? "Enable light mode" : "Enable dark mode";
@@ -21,6 +23,9 @@ function Header({
   return (
     <header className="app-header">
       <div className="header-left">
+        <button type="button" className="mobile-menu-button" onClick={onMenuToggle} aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={isMobileMenuOpen} aria-controls="focusflow-sidebar">
+          <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+        </button>
         <img
           src="/assets/google-keep-icon.png"
           alt="Google Keep"
