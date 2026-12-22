@@ -75,7 +75,9 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       }).filter(Boolean);
       return [...updated, ...followUps];
     });
-    setSelectedIds([]);
+    // Keep the selection while users apply several field changes in sequence.
+    // Completion is a terminal bulk action, so clear it after completing tasks.
+    if (patch.completed === true) setSelectedIds([]);
   }
 
   function bulkDelete() {
