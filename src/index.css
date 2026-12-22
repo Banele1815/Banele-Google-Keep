@@ -949,6 +949,10 @@ body{background:var(--bg)}.app-container{min-height:100vh;height:auto;background
 .task-list { display: grid; gap: .65rem; }
 .task-row { display: flex; align-items: center; gap: .9rem; padding: 1rem; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
 .task-checkbox { width: 19px; height: 19px; flex: 0 0 auto; accent-color: var(--accent-strong); }
+.task-row-checkboxes { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; flex: 0 0 4.6rem; }
+.task-checkbox-control { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .68rem; line-height: 1.2; cursor: pointer; }
+.task-checkbox-control .task-checkbox { margin: 0; }
+
 .task-main { flex: 1; min-width: 0; }
 .task-main > strong { color: var(--text); font-size: .92rem; line-height: 1.45; }
 .task-meta { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin-top: .4rem; color: var(--muted); font-size: .72rem; }
