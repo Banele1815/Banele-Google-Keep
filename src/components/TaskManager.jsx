@@ -29,7 +29,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       if (filter === "completed" && !task.completed) return false;
       if (categoryFilter !== "all" && (task.category || "Other") !== categoryFilter) return false;
       if (query) {
-        const searchable = [task.task, task.owner, task.category, task.source, task.sourceNoteTitle]
+        const searchable = [task.task, task.description, task.owner, task.category, task.source, task.sourceNoteTitle, ...(Array.isArray(task.subtasks) ? task.subtasks.map((item) => item.title) : [])]
           .filter(Boolean).join(" ").toLocaleLowerCase();
         if (!searchable.includes(query)) return false;
       }
@@ -43,7 +43,8 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
     });
   }, [tasks, filter, categoryFilter, searchQuery, sortBy]);
 
-  const selectedVisibleCount = visibleTasks.filter((task) => selectedIds.includes(task.id)).length;
+  const selectedTaskIds = visibleTasks.filter((task) => selectedIds.includes(task.id)).map((task) => task.id);
+  const selectedVisibleCount = selectedTaskIds.length;
   const allVisibleSelected = visibleTasks.length > 0 && selectedVisibleCount === visibleTasks.length;
 
   function toggleSelection(taskId) {
@@ -59,8 +60,8 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
 
   function bulkUpdate(patch) {
     onTasksChange((current) => {
-      const selected = current.filter((task) => selectedIds.includes(task.id));
-      const updated = current.map((task) => selectedIds.includes(task.id) ? { ...task, ...patch, ...(patch.completed === true ? { completedAt: new Date().toISOString() } : {}) } : task);
+      const selected = current.filter((task) => selectedTaskIds.includes(task.id));
+      const updated = current.map((task) => selectedTaskIds.includes(task.id) ? { ...task, ...patch, ...(patch.completed === true ? { completedAt: new Date().toISOString() } : {}) } : task);
       if (patch.completed !== true) return updated;
       const followUps = selected.filter((task) => !task.completed).map((task) => {
         const nextDate = nextOccurrenceDate(task.dueDate, task.recurrence);
@@ -81,7 +82,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
   }
 
   function bulkDelete() {
-    onTasksChange((current) => current.filter((task) => !selectedIds.includes(task.id)));
+    onTasksChange((current) => current.filter((task) => !selectedTaskIds.includes(task.id)));
     setSelectedIds([]);
   }
 
@@ -138,7 +139,13 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
     if (Number.isNaN(next.getTime())) return "";
     if (frequency === "daily") next.setDate(next.getDate() + 1);
     if (frequency === "weekly") next.setDate(next.getDate() + 7);
-    if (frequency === "monthly") next.setMonth(next.getMonth() + 1);
+    if (frequency === "monthly") {
+      const originalDay = next.getDate();
+      next.setDate(1);
+      next.setMonth(next.getMonth() + 1);
+      const lastDayOfTargetMonth = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+      next.setDate(Math.min(originalDay, lastDayOfTargetMonth));
+    }
     return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
   }
 
@@ -306,7 +313,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
 
       <div className="task-filter-tabs" role="group" aria-label="Filter tasks">
         {["all", "active", "completed"].map((option) => (
-          <button key={option} type="button" className={filter === option ? "active" : ""} onClick={() => setFilter(option)}>
+          <button key={option} type="button" className={filter === option ? "active" : ""} onClick={() => { setFilter(option); setSelectedIds([]); }}>
             {option === "all" ? `All (${tasks.length})` : option === "active" ? `To do (${tasks.length - completedCount})` : `Completed (${completedCount})`}
           </button>
         ))}
@@ -314,7 +321,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
 
       <div className="task-category-filter">
         <label htmlFor="task-category-filter">Category</label>
-        <select id="task-category-filter" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} style={fieldStyle}>
+        <select id="task-category-filter" value={categoryFilter} onChange={(event) => { setCategoryFilter(event.target.value); setSelectedIds([]); }} style={fieldStyle}>
           <option value="all">All categories</option>
           <option value="Work">Work</option>
           <option value="Personal">Personal</option>
@@ -326,7 +333,7 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
       <div className="task-search-sort">
         <label className="task-search-field" htmlFor="task-search">
           <span>Search tasks</span>
-          <input id="task-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search task names, categories or notes..." />
+          <input id="task-search" type="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setSelectedIds([]); }} placeholder="Search task names, categories or notes..." />
         </label>
         <label className="task-sort-field" htmlFor="task-sort">
           <span>Sort by</span>
@@ -345,10 +352,10 @@ function TaskManager({ tasks, onTasksChange, notes = [], onOpenSourceNote }) {
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectVisible} />
             Select visible ({selectedVisibleCount}/{visibleTasks.length})
           </label>
-          {selectedIds.length > 0 && (
+          {selectedVisibleCount > 0 && (
             <div className="task-bulk-actions">
               <div className="task-bulk-summary">
-                <strong>{selectedIds.length} selected</strong>
+                <strong>{selectedVisibleCount} selected</strong>
                 <span>Choose a field, then apply it to every selected task.</span>
               </div>
               <button type="button" onClick={() => bulkUpdate({ completed: true })}>Complete selected</button>
