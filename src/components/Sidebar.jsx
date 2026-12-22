@@ -13,12 +13,9 @@ const navigationItems = [
   { view: "bin", label: "Bin", icon: "bin-icon.png" },
 ];
 
-function Sidebar({ currentView, onViewChange }) {
+function Sidebar({ currentView, onViewChange, isOpen }) {
   return (
-    <aside className="sidebar">
-      <button type="button" className="menu-toggle" aria-label="Open menu">
-        <img src="/assets/menu-icon.png" alt="" />
-      </button>
+    <aside id="focusflow-sidebar" className={`sidebar ${isOpen ? "mobile-open" : ""}`}>
       <nav className="sidebar-nav" aria-label="FocusFlow navigation">
         {navigationItems.map((item) => (
           <button

@@ -72,6 +72,7 @@ function App() {
   const [editingNote, setEditingNote] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [theme, setTheme] = useState(loadTheme);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
@@ -193,6 +194,7 @@ function App() {
   function handleViewChange(view) {
     setCurrentView(view);
     setSelectedTag("");
+    setIsMobileMenuOpen(false);
   }
 
   const availableTags = useMemo(
@@ -225,7 +227,8 @@ function App() {
 
   return (
     <div className="app-container">
-      <Sidebar currentView={currentView} onViewChange={handleViewChange} />
+      <Sidebar currentView={currentView} onViewChange={handleViewChange} isOpen={isMobileMenuOpen} />
+      {isMobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation menu" onClick={() => setIsMobileMenuOpen(false)} />}
       <main className="main-content">
         <Header
           currentView={currentView}
@@ -233,6 +236,8 @@ function App() {
           onSearchChange={setSearchTerm}
           theme={theme}
           onThemeToggle={() => setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark")}
+          onMenuToggle={() => setIsMobileMenuOpen((open) => !open)}
+          isMobileMenuOpen={isMobileMenuOpen}
         />
         {currentView === "dashboard" ? (
           <Dashboard
