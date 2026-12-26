@@ -1,122 +1,94 @@
 # FocusFlow AI
 
-A productivity workspace evolved from a Google Keep-inspired React application. FocusFlow combines personal note management with an AI assistant that turns rough notes into concise summaries and clearly extracted action items.
+FocusFlow AI is a responsive productivity workspace that brings note-taking, task management and AI-assisted organisation together. It evolved from a Google Keep-inspired application and is built as a full-stack JavaScript project.
 
 ## Features
 
-- Create, edit, search, pin, archive, restore, and delete notes
-- Organize notes with category tags, reminders, and light/dark themes
-- Dashboard overview for notes and productivity
-- AI Notes Assistant powered by Google Gemini
-- Extract summaries and action items, including owners and due dates when explicitly present
-- Automatic retry with exponential backoff for temporary Gemini server/capacity errors
-- Configurable fallback Gemini model if the primary model remains unavailable
-- Keep the Gemini API key on the Express server, never in the browser
+- Create, edit, search, pin, archive, restore and delete notes
+- Organise notes with categories, reminders and light/dark themes
+- Manage tasks with filtering, sorting, bulk actions and recurring schedules
+- Use Google Gemini to summarise notes and extract actionable tasks
+- Retry temporary Gemini provider errors and fall back to a configured model
+- Keep the Gemini API key on the server; it is never bundled into the frontend
 
-## Stack
+## Technology
 
-- React 19 and Vite 8
+- React 19, Vite 8 and JavaScript
 - Node.js and Express 5
-- Google Gen AI JavaScript SDK
-- Google Gemini Developer API
-- Browser localStorage for note persistence
+- Google Gen AI JavaScript SDK / Gemini API
+- Browser localStorage for notes, tasks and theme preferences
+- Git and GitHub pull-request workflow
 
 ## Run locally
 
-### 1. Install frontend dependencies
+Requirements: Node.js 22.12+ (or a compatible current LTS release) and npm.
 
-From the project root:
+1. Install frontend dependencies from the repository root:
+
+   ```bash
+   npm install
+   ```
+
+2. Install backend dependencies:
+
+   ```bash
+   npm --prefix server install
+   ```
+
+3. Create `server/.env` from `server/.env.example` and add your Google AI Studio key:
+
+   ```env
+   GEMINI_API_KEY=your_google_ai_studio_api_key
+   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+   PORT=3001
+   ```
+
+   Never commit `server/.env` or paste the key into frontend code. The repository ignores environment files.
+
+4. Start the API in one terminal:
+
+   ```bash
+   npm --prefix server run dev
+   ```
+
+5. Start Vite in another terminal:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open the local URL printed by Vite. During development, Vite proxies `/api` requests to the Express server at port 3001.
+
+## API
+
+- `GET /api/health` — reports API health and whether a Gemini key is configured (never returns the key).
+- `POST /api/ai/organize` — accepts `{ "notes": "..." }` and returns a summary plus extracted action items.
+
+The AI endpoint validates input and limits note content to 20,000 characters. Its prompt instructs Gemini not to invent owners, deadlines or priorities.
+
+## Production deployment
+
+The repository includes a Render Blueprint at `render.yaml`. It configures one Node web service that builds the Vite frontend and serves it from Express alongside the API.
+
+1. In Render, create a new Blueprint deployment from this GitHub repository.
+2. Add the real `GEMINI_API_KEY` as a secret environment variable when prompted. Do not add it to GitHub or the frontend.
+3. Deploy the service. Render builds the frontend and starts the Express server.
+4. Once deployed, verify `/api/health` on the generated Render URL and test the AI organiser in the browser.
+
+A successful GitHub build does not by itself mean the public service has been deployed. The live URL should only be published after the Render deployment and browser checks succeed.
+
+## Data storage
+
+Notes, tasks and theme preferences currently use browser `localStorage`. They persist in the same browser and website origin, but they are not synchronised across devices or users and are not backed up to a cloud database. Cloud accounts and cross-device sync are future enhancements, not current features.
+
+## Build
 
 ```bash
 npm install
-```
-
-### 2. Configure the AI backend
-
-```bash
-cd server
-npm install
-```
-
-Copy `server/.env.example` to `server/.env`, then add your Google AI Studio API key:
-
-```env
-GEMINI_API_KEY=your_actual_api_key
-GEMINI_MODEL=gemini-3.8-flash
-GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
-PORT=3001
-```
-
-Keep `server/.env` private. It is ignored by Git. You can change the primary and fallback model IDs in this file if model availability changes.
-
-### 3. Start the backend
-
-In a terminal, from the `server` directory:
-
-```bash
-npm run dev
-```
-
-The API runs at `http://localhost:3001`. You can check it at `http://localhost:3001/api/health`.
-
-### 4. Start the frontend
-
-Open a second terminal at the project root:
-
-```bash
-npm run dev
-```
-
-Open the local URL printed by Vite. Vite forwards `/api` requests to the backend during development.
-
-## AI reliability strategy
-
-For temporary provider/server errors (HTTP 500, 502, 503, and 504), FocusFlow retries the selected primary model twice using exponential backoff with a small random jitter. If it remains unavailable, the server tries the configured fallback model with the same retry policy.
-
-The app does not automatically retry authentication, invalid-request, or quota/rate-limit errors (such as HTTP 400, 401, 403, or 429), because waiting and repeating those requests may not resolve the underlying issue. The UI keeps the user's pasted notes in place when a request fails so they can retry manually.
-
-## AI endpoint
-
-`POST /api/ai/organize`
-
-Request:
-
-```json
-{ "notes": "Meeting notes go here..." }
-```
-
-Response:
-
-```json
-{
-  "summary": "A concise summary.",
-  "actionItems": [
-    {
-      "task": "Send the revised quote",
-      "owner": "",
-      "dueDate": "tomorrow",
-      "priority": ""
-    }
-  ],
-  "model": "gemini-3.8-flash"
-}
-```
-
-The API validates input and limits note content to 20,000 characters. The extraction prompt instructs the model not to invent missing owners, deadlines, or priorities.
-
-## Production build
-
-From the project root:
-
-```bash
+npm --prefix server install
 npm run build
 ```
-
-The frontend and backend must both be deployed for AI features to work in production. Configure the same environment variables in the backend hosting provider; never add the Gemini key to frontend environment variables.
-
-## Local note storage
-
-Notes remain in the browser under `keep-clone-notes-v1`; the selected theme is stored under `keep-clone-theme`. This data is tied to the browser and website origin.
 
 ## Author
 
@@ -124,4 +96,4 @@ Notes remain in the browser under `keep-clone-notes-v1`; the selected theme is s
 
 - GitHub: [Banele1815](https://github.com/Banele1815)
 - Portfolio: [gcina-banele-portfolio.netlify.app](https://gcina-banele-portfolio.netlify.app)
-- LinkedIn: [gcina-banele-kubeka](https://www.linkedin.com/in/gcina-banele-kubeka)
+- LinkedIn: [Gcina Banele Kubeka](https://www.linkedin.com/in/gcina-banele-kubeka)
