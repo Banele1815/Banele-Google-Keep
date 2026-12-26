@@ -1,25 +1,29 @@
 {
-  "name": "banele-google-keep",
+  "name": "focusflow-ai",
   "version": "1.0.0",
-  "description": "A responsive **Google Keep Clone** built with **HTML5, CSS3, and Vanilla JavaScript**. This project recreates the core note-taking experience of Google Keep, allowing users to create, edit, archive, search, restore, and permanently delete notes while persisting data using the browser's Local Storage.",
-  "main": "script.js",
+  "private": true,
+  "description": "A React productivity workspace with notes, task management and a Google Gemini-powered notes assistant.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "npm --prefix server start"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Banele1815/Banele-Google-Keep.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/Banele1815/Banele-Google-Keep/issues"
-  },
-  "homepage": "https://github.com/Banele1815/Banele-Google-Keep#readme",
+  "keywords": [
+    "react",
+    "productivity",
+    "notes",
+    "task-management",
+    "gemini",
+    "full-stack"
+  ],
+  "author": "Gcina Banele Kubeka",
+  "license": "MIT",
+  "type": "module",
   "dependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
