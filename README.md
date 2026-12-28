@@ -60,6 +60,43 @@ Requirements: Node.js 22.12+ (or a compatible current LTS release) and npm.
 
    Open the local URL printed by Vite. During development, Vite proxies `/api` requests to the Express server at port 3001.
 
+## Test-note samples
+
+The following three deliberately different samples are included in `test-notes/`. Run each through the AI Notes Assistant and inspect the summary and extracted actions before adding them to Task Manager.
+
+| Sample | What it checks | Expected behaviour |
+|---|---|---|
+| `01-project-kickoff.md` | Named owners and explicit deadlines | Extract the named actions and preserve the dates as written. |
+| `02-ambiguous-follow-up.md` | Missing owner and vague timing | Keep owner and due date empty where the notes do not specify them; do not invent a calendar date. |
+| `03-no-action-items.md` | Notes with no actionable commitments | Produce a concise summary and an empty action-item list. |
+
+These are test fixtures, not evidence of a completed test run. Record the actual output and any corrections during manual testing before submission.
+
+## Design decisions
+
+- **React and Vite:** keep the interface responsive and fast to develop.
+- **Express API:** keep the Gemini credential on the server rather than exposing it in browser code.
+- **Structured JSON output:** make summaries and action items predictable for the interface and Task Manager.
+- **Conservative extraction:** leave owner, due date and priority blank when the source notes do not clearly provide them. This is safer than inventing commitments.
+- **Browser localStorage:** keep the mini-project simple and usable without account setup or a paid database. This means data is local to the browser and does not sync between devices.
+
+## How AI was used to build this project
+
+AI coding assistants were used during development to help reason about React components, implement and refine the Gemini API integration, diagnose bugs, and improve documentation. Changes were reviewed and iterated through GitHub branches and pull requests rather than accepted blindly. The Gemini model is also used at runtime to summarise notes and extract action items; the server validates the returned structure before sending it to the client.
+
+## AI limitations and how they are handled
+
+A key risk for an organiser is presenting an assumption as a fact. For example, a note such as “follow up with the supplier soon” does not identify an owner or a calendar due date. The prompt explicitly requires empty owner and due-date fields when these are not stated, and the server normalises missing or malformed fields to empty strings. The interface displays “Owner not specified” and “No due date” rather than implying that details were known.
+
+This is a documented edge case and mitigation, not a claim that every model response is always correct. The three sample notes should be run through the app and the actual output reviewed before submission.
+
+## What I would improve with more time
+
+- Add automated tests for API validation, response parsing and date/owner edge cases.
+- Add cloud-backed persistence and authentication so notes can sync across devices.
+- Add user confirmation and editing of AI-extracted actions before saving them.
+- Improve observability and rate-limit handling for the AI endpoint.
+
 ## API
 
 - `GET /api/health` — reports API health and whether a Gemini key is configured (never returns the key).
