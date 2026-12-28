@@ -1,8 +1,12 @@
 import "dotenv/config";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { GoogleGenAI } from "@google/genai";
 
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistPath = path.resolve(__dirname, "../dist");
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_NOTES_LENGTH = 20000;
 const MAX_RETRIES = 2;
@@ -155,6 +159,19 @@ ${notes}
   }
 });
 
-app.listen(PORT, () => {
+// Serve the Vite production build from the same origin as the API.
+// This keeps the browser talking to one host and avoids exposing the Gemini key.
+app.use(express.static(frontendDistPath));
+app.use((request, response, next) => {
+  if (request.method !== "GET" || request.path.startsWith("/api/")) {
+    return next();
+  }
+
+  response.sendFile(path.join(frontendDistPath, "index.html"), (error) => {
+    if (error) next(error);
+  });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`FocusFlow API listening on http://localhost:${PORT}`);
 });
